@@ -1,9 +1,11 @@
 namespace ce_wasm_jobs
 
-pub const CELL_ID: str = "cell:ce.wasm_jobs@1.0.0"
+pub const CELL_ID: str = "cell:ce.wasm_jobs@1.1.0"
 pub const PROTOCOL_TAG: str = "TRANA-CAP-CONTENT-1.0"
 pub const ENGINE_TAG: str = "pure-blood-0.0.26"
-pub const SERVER_VERSION: str = "1.0.0"
+pub const SERVER_VERSION: str = "1.1.0"
+pub const BRAND_TAG: str = "Airbnb for Compute"
+pub const LICENSE_TAG: str = "MIT"
 pub const VAULT_URI: str = "ce://approve"
 
 pub const RIGHT_COMPUTE_SUBMIT: str = "compute.submit"
@@ -19,6 +21,8 @@ pub const MAX_WALL_MS_CAP: u64 = 30000
 pub const MAX_COMPUTE_LOAD_PCT: u64 = 85
 pub const PLATFORM_FEE_BPS: u64 = 2000
 pub const BPS_DENOM: u64 = 10000
+pub const EUR_PER_USD_MILLIS: u64 = 920
+pub const SEK_PER_USD_MILLIS: u64 = 10850
 pub const KES_PER_USD_MILLIS: u64 = 129000
 pub const MAX_MICRO_USD_SAFE: u64 = 1000000000000
 
@@ -65,6 +69,10 @@ pub struct PriceBreakdown {
     pub gross_micro_usd: u64
     pub platform_fee_micro_usd: u64
     pub seller_payout_micro_usd: u64
+    pub gross_eur_cents: u64
+    pub seller_payout_eur_cents: u64
+    pub gross_sek_ore: u64
+    pub seller_payout_sek_ore: u64
     pub gross_kes_cents: u64
     pub seller_payout_kes_cents: u64
 }
@@ -456,6 +464,10 @@ pub fn price_fuel_checked(fuel: u64, price_micro_usd_per_1m_fuel: u64) -> PriceB
             gross_micro_usd: 0,
             platform_fee_micro_usd: 0,
             seller_payout_micro_usd: 0,
+            gross_eur_cents: 0,
+            seller_payout_eur_cents: 0,
+            gross_sek_ore: 0,
+            seller_payout_sek_ore: 0,
             gross_kes_cents: 0,
             seller_payout_kes_cents: 0,
         }
@@ -467,6 +479,10 @@ pub fn price_fuel_checked(fuel: u64, price_micro_usd_per_1m_fuel: u64) -> PriceB
             gross_micro_usd: 0,
             platform_fee_micro_usd: 0,
             seller_payout_micro_usd: 0,
+            gross_eur_cents: 0,
+            seller_payout_eur_cents: 0,
+            gross_sek_ore: 0,
+            seller_payout_sek_ore: 0,
             gross_kes_cents: 0,
             seller_payout_kes_cents: 0,
         }
@@ -479,6 +495,10 @@ pub fn price_fuel_checked(fuel: u64, price_micro_usd_per_1m_fuel: u64) -> PriceB
             gross_micro_usd: 0,
             platform_fee_micro_usd: 0,
             seller_payout_micro_usd: 0,
+            gross_eur_cents: 0,
+            seller_payout_eur_cents: 0,
+            gross_sek_ore: 0,
+            seller_payout_sek_ore: 0,
             gross_kes_cents: 0,
             seller_payout_kes_cents: 0,
         }
@@ -487,6 +507,10 @@ pub fn price_fuel_checked(fuel: u64, price_micro_usd_per_1m_fuel: u64) -> PriceB
     let gross = if raw_gross == 0 { 1 } else { raw_gross }
     let fee = (gross * PLATFORM_FEE_BPS) / BPS_DENOM
     let seller = gross - fee
+    let gross_eur_cents = (gross * EUR_PER_USD_MILLIS + 9999999) / 10000000
+    let seller_eur_cents = (seller * EUR_PER_USD_MILLIS) / 10000000
+    let gross_sek_ore = (gross * SEK_PER_USD_MILLIS + 9999999) / 10000000
+    let seller_sek_ore = (seller * SEK_PER_USD_MILLIS) / 10000000
     let gross_kes_cents = (gross * KES_PER_USD_MILLIS + 9999999) / 10000000
     let seller_kes_cents = (seller * KES_PER_USD_MILLIS) / 10000000
     PriceBreakdown {
@@ -495,6 +519,10 @@ pub fn price_fuel_checked(fuel: u64, price_micro_usd_per_1m_fuel: u64) -> PriceB
         gross_micro_usd: gross,
         platform_fee_micro_usd: fee,
         seller_payout_micro_usd: seller,
+        gross_eur_cents: gross_eur_cents,
+        seller_payout_eur_cents: seller_eur_cents,
+        gross_sek_ore: gross_sek_ore,
+        seller_payout_sek_ore: seller_sek_ore,
         gross_kes_cents: gross_kes_cents,
         seller_payout_kes_cents: seller_kes_cents,
     }

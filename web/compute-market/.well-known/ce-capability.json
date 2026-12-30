@@ -1,0 +1,55 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "standard": "CE-PIPELINE-STD-1.0",
+  "recursive_contract": "CE-MARKET-RECURSIVE-VERTICAL-1.0",
+  "recursive_vertical": true,
+  "brand": "Airbnb for Compute",
+  "tagline": "Airbnb for Compute — Sandboxed Capability-Gated Compute Marketplace on ce://market",
+  "license": "MIT",
+  "market_backend": "ce://market",
+  "exposed_by": "ce://market",
+  "upstream_market_uri": "ce://market",
+  "commerce_backend": "ce://market",
+  "commerce_backend_cell": "cell:ce.market@2.0.0",
+  "cell": "cell:ce.compute_market@1.1.0",
+  "id": "ce.compute_market",
+  "name": "compute-market",
+  "title": "CE-Net Compute Market — Airbnb for Compute",
+  "version": "1.1.0",
+  "kind": "trana.content.provider@1",
+  "ce_uri": "ce://compute-market",
+  "public_url": "https://compute-market.ce-net.com",
+  "sandbox_runner_uri": "ce://wasm-jobs",
+  "trust_uri": "ce://trust",
+  "legal_uri": "ce://legal",
+  "brand_uri": "ce://brand",
+  "description": "Airbnb for Compute — Rent idle GPUs, CPUs, and sandboxed WASM nodes from anyone on earth or host your own machine in 60 seconds. Recursive vertical storefront powered by ce://market (cell:ce.market@2.0.0; zero duplicate DB) with zero-trust WASM isolation (ce://wasm-jobs), ce://trust scores, ce://legal verification, multi-currency USD/EUR/SEK/KES quoting, and Pay passkey lock at ce://approve.",
+  "currencies": [
+    "USD",
+    "EUR",
+    "SEK",
+    "KES"
+  ],
+  "capabilities": [
+    "trana.content:read",
+    "compute.offer",
+    "compute.submit",
+    "escrow.meter",
+    "net.scale:app:compute-market"
+  ],
+  "passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "vault": "ce://approve",
+  "approve_mobile_fallback": "https://apps.ce-net.com/approve",
+  "catalog_path": "/api/trana/catalog",
+  "offers_path": "/api/offers",
+  "media": {
+    "cinema_16x9": "./media/airbnb-for-compute-16x9.mp4",
+    "cinema_9x16": "./media/airbnb-for-compute-9x16.mp4",
+    "poster": "./media/airbnb-for-compute-poster.svg"
+  }
+}

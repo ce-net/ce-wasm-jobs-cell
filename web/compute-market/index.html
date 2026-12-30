@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#050706" />
+  <title>ce://compute-market — Airbnb for Compute | Powered by ce://market</title>
+  <style>
+    @font-face {
+      font-family: "Oxanium";
+      src: url("./fonts/oxanium-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Chakra Petch";
+      src: url("./fonts/chakra-500.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Chakra Petch";
+      src: url("./fonts/chakra-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("./fonts/jetbrains-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("./fonts/jetbrains-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #050706;
+      --surface: #0b0f0d;
+      --surface-2: #101613;
+      --well: #080b09;
+      --ink: #e8e6e0;
+      --ink-2: #9ba89f;
+      --ink-3: #6c7a71;
+      --line: rgba(232, 230, 224, 0.14);
+      --line-strong: rgba(59, 245, 156, 0.34);
+      --amber: #f5a524;
+      --amber-soft: rgba(245, 165, 36, 0.14);
+      --emerald: #3bf59c;
+      --emerald-soft: rgba(59, 245, 156, 0.12);
+      --crimson: #ff4258;
+      --crimson-soft: rgba(255, 66, 88, 0.14);
+      --violet: #ab9fd8;
+      --blue: #8fb1dd;
+      --on-accent: #050706;
+      --grid-line: rgba(59, 245, 156, 0.055);
+      --disp: "Oxanium", "Chakra Petch", "DIN Alternate", "Avenir Next", system-ui, sans-serif;
+      --sans: "Chakra Petch", "Avenir Next", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --stamp-color: #f5a524;
+    }
+
+    [data-theme="light"] {
+      --bg: #f2f2ec;
+      --surface: #ffffff;
+      --surface-2: #f6f6f0;
+      --well: #ebeae2;
+      --ink: #0b0f0d;
+      --ink-2: #47524b;
+      --ink-3: #68736c;
+      --line: rgba(11, 15, 13, 0.15);
+      --line-strong: rgba(20, 128, 76, 0.36);
+      --amber: #c47a08;
+      --amber-soft: rgba(196, 122, 8, 0.12);
+      --emerald: #14804c;
+      --emerald-soft: rgba(20, 128, 76, 0.10);
+      --crimson: #c81e36;
+      --crimson-soft: rgba(200, 30, 54, 0.10);
+      --violet: #6250a0;
+      --blue: #2f5c96;
+      --on-accent: #ffffff;
+      --grid-line: rgba(11, 15, 13, 0.055);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 60% 42% at 18% 8%, var(--amber-soft), transparent 64%),
+        radial-gradient(ellipse 52% 40% at 84% 12%, var(--emerald-soft), transparent 62%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      min-height: 100vh;
+    }
+
+    /* Strict zero-overflow guard across every container and inline text element */
+    section, article, aside, div, header, nav, main, footer, form, label, p, h1, h2, h3, li, td, th, span, strong, a, button {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    p, li, td, th, span, strong, h1, h2, h3, a, button, label {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Sticky pure ce:// top command bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--emerald);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .brand-uri {
+      font-family: var(--disp);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Pills & Buttons — strictly wrap-safe */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.3;
+      white-space: normal;
+      text-align: left;
+    }
+
+    .pill.emerald {
+      color: var(--emerald);
+      border-color: var(--line-strong);
+      background: var(--emerald-soft);
+    }
+
+    .pill.amber {
+      color: var(--amber);
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .pill.crimson {
+      color: var(--crimson);
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+    }
+
+    .pill.violet {
+      color: var(--violet);
+      border-color: var(--violet);
+    }
+
+    .pill.blue {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: normal;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .btn.primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--on-accent);
+    }
+
+    .btn.primary:hover {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: var(--on-accent);
+    }
+
+    .btn.emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: var(--on-accent);
+    }
+
+    .btn.emerald:hover {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--on-accent);
+    }
+
+    .btn.vault {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: var(--crimson-soft);
+    }
+
+    .btn.vault:hover {
+      background: var(--crimson);
+      color: var(--on-accent);
+    }
+
+    .btn.active {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    /* Main Container */
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 20px 72px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .notice {
+      padding: 10px 14px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--amber);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .notice[data-state="ok"] {
+      border-left-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .notice[data-state="bad"] {
+      border-left-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    /* Machined Archival Frame with Corner Bracket Ticks */
+    .panel {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 20px;
+    }
+
+    .panel.bracketed::before,
+    .panel.bracketed::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .panel.bracketed::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--amber);
+      border-left: 2px solid var(--amber);
+    }
+
+    .panel.bracketed::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--emerald);
+      border-right: 2px solid var(--emerald);
+    }
+
+    /* Wet-Ink Multi-Seed Letterpress Stamps */
+    .stamp {
+      position: relative;
+      display: inline-block;
+      padding: 0 0.24ch;
+      color: #050706;
+      font-weight: 700;
+      isolation: isolate;
+      line-height: 1.06;
+    }
+
+    .stamp::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0.04em -0.14ch;
+      background: var(--stamp-color);
+      filter: url(#stamp-ink-1);
+    }
+
+    .stamp.s2::before {
+      background: var(--emerald);
+      filter: url(#stamp-ink-2);
+    }
+
+    .stamp.s3::before {
+      background: var(--crimson);
+      filter: url(#stamp-ink-3);
+    }
+
+    .stamp.s4::before {
+      background: var(--amber);
+      filter: url(#stamp-ink-4);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 24px;
+    }
+
+    .corner-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.9fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-family: var(--disp);
+      font-size: clamp(26px, 3.7vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .hero-subline {
+      display: block;
+      margin-top: 10px;
+      font-size: clamp(16px, 1.9vw, 22px);
+      line-height: 1.3;
+      font-family: var(--sans);
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .hero-lead {
+      margin: 0 0 18px;
+      color: var(--ink-2);
+      font-size: 15px;
+      max-width: 66ch;
+    }
+
+    .hero-lead strong {
+      color: var(--ink);
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .hero-orbit {
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .orbit-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .orbit-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      border-radius: 2px;
+    }
+
+    .mini-stat-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+    }
+
+    .mini-stat-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+
+    /* Airbnb-Style Instant Hero Search Pill Bar */
+    .airbnb-search {
+      margin-top: 20px;
+      padding: 12px;
+      background: var(--well);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 860px) {
+      .airbnb-search {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .airbnb-search {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .search-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+    }
+
+    /* Multi-Company Agent Network Banner */
+    .multi-org-strip {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--emerald);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .multi-org-copy {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .multi-org-copy strong {
+      color: var(--emerald);
+      font-family: var(--mono);
+      letter-spacing: 0.04em;
+    }
+
+    .org-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-3);
+    }
+
+    .kpi-val {
+      font-family: var(--disp);
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+
+    .kpi-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-top: 3px;
+    }
+
+    /* Flow Switcher Bar */
+    .flow-switch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+
+    .flow-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .currency-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 4px 0 0;
+      font-family: var(--disp);
+      font-size: clamp(20px, 2.4vw, 28px);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-family: var(--disp);
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    /* Forms & Inputs */
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    select {
+      width: 100%;
+      max-width: 100%;
+      background: var(--well);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    input:focus, select:focus, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* Filter Bar for Book Compute */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      margin-bottom: 16px;
+      align-items: end;
+    }
+
+    @media (max-width: 900px) {
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .filter-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .filter-checks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Verified Host Cards Grid */
+    .offer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      gap: 14px;
+    }
+
+    .offer-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .offer-card:hover {
+      border-color: var(--amber);
+    }
+
+    .offer-card.selected {
+      border-color: var(--emerald);
+      box-shadow: inset 0 0 0 1px var(--emerald);
+    }
+
+    .offer-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .offer-title {
+      font-family: var(--disp);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .offer-company {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .offer-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 10px;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .spec-line span {
+      color: var(--ink-3);
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .spec-line strong {
+      color: var(--ink);
+    }
+
+    .offer-price-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .price-main {
+      font-family: var(--disp);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .price-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+
+    .offer-iso {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .offer-actions {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    /* Two-column layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Earnings Output Grid */
+    .earn-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 720px) {
+      .earn-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .earn-box {
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 12px;
+    }
+
+    .earn-box.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .earn-cur {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink-2);
+    }
+
+    .earn-month {
+      font-family: var(--disp);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 3px;
+    }
+
+    .earn-daily {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+
+    /* Code blocks — hang-indented with clean horizontal scroll */
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--well);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .cmd-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* Zero-trust isolation checklist strip */
+    .iso-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 680px) {
+      .iso-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .iso-chip {
+      background: var(--well);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .iso-chip strong {
+      display: block;
+      color: var(--emerald);
+      margin-bottom: 2px;
+    }
+
+    /* Launch Cinema Player */
+    .cinema-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .cinema-wrap {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .video-stage {
+      background: #020302;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .video-player {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 2px;
+      background: #050706;
+      display: block;
+    }
+
+    .video-player.portrait {
+      max-width: 300px;
+    }
+
+    .cinema-side {
+      display: grid;
+      gap: 12px;
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--well);
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 20px;
+      margin-top: 8px;
+      background: var(--surface);
+    }
+
+    .footer-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-links a:hover {
+      color: var(--amber);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      background: var(--emerald);
+      color: var(--on-accent);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 2px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stamp::before {
+        filter: none;
+      }
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Multi-seed SVG ink-bleed displacement filters (bloodlang-launch-visuals) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="stamp-ink-1" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.085" numOctaves="2" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.1" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="stamp-ink-2" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.085" numOctaves="2" seed="19" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.1" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="stamp-ink-3" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.085" numOctaves="2" seed="31" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="stamp-ink-4" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.085" numOctaves="2" seed="43" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.0" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-bar">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-uri">ce://compute-market</span>
+        <span class="pill amber">AIRBNB FOR COMPUTE</span>
+        <span class="pill emerald">Powered by ce://market</span>
+        <span class="pill">MIT · Pure Blood 0.0.26</span>
+      </div>
+      <nav class="nav-bar" aria-label="Primary compute market navigation">
+        <a class="btn emerald" href="#book-compute">Book Compute</a>
+        <a class="btn primary" href="#host-compute">Host Compute</a>
+        <a class="btn" href="#launch-cinema">Launch Film</a>
+        <button type="button" class="btn" id="btnSyncMarket">Sync ce://market</button>
+        <a class="btn vault" href="ce://approve">Passkey Escrow (ce://approve)</a>
+        <a class="btn" href="ce://wasm-jobs">ce://wasm-jobs</a>
+        <a class="btn" href="ce://market">ce://market</a>
+        <a class="btn" href="ce://trust">ce://trust</a>
+        <a class="btn" href="ce://legal">ce://legal</a>
+        <a class="btn" href="ce://brand">ce://brand</a>
+        <button type="button" class="btn" id="btnExport">Export JSON</button>
+        <button type="button" class="btn" id="btnTheme">Light / Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="notice" id="notice" role="status" aria-live="polite" data-state="info">
+      Booting Airbnb for Compute storefront · loading verified hosts and live ce://market catalog ...
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="panel bracketed hero" aria-labelledby="hero-heading">
+      <div class="corner-telemetry">
+        <span>CE-NET COMPUTE MARKET · v1.1.0 · MIT OPEN SOURCE</span>
+        <span>DIGITAL TWIN × HACKER TELEMETRY × ARCHIVAL LETTERPRESS</span>
+        <span style="color:var(--emerald)">● PQC CE-SCALE · ZERO DUPLICATE DB · PAY @ CE://APPROVE</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">Sovereign Peer-to-Peer Compute Exchange on ce://market</div>
+          <h1 id="hero-heading">
+            <span class="stamp">AIRBNB FOR</span> <span class="stamp s2">COMPUTE</span>
+            <span class="hero-subline">— Rent Idle GPUs, CPUs &amp; Sandboxed WASM Nodes From Anyone on Earth — Or Host Your Own Machine in 60 Seconds.</span>
+          </h1>
+          <p class="hero-lead">
+            Turn idle workstations, ARM64 servers, and AC-powered Qwen4 rigs into income — or dispatch untrusted WebAssembly and AI workloads onto verified nodes worldwide. Every offer runs through <strong>ce://market</strong> (<span class="mono">cell:ce.market@2.0.0</span>), executes inside zero-trust sandboxes (<span class="mono">ce://wasm-jobs</span>), verifies hosts via <span class="mono">ce://trust</span> &amp; <span class="mono">ce://legal</span>, and locks real payouts behind hardware Touch ID passkeys at <span class="mono">ce://approve</span>.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn primary" href="#book-compute">Rent Verified Nodes</a>
+            <a class="btn emerald" href="#host-compute">List Your Hardware (60s)</a>
+            <button type="button" class="btn" id="btnCopyQuickHost">Copy 60s Host Command</button>
+            <a class="btn vault" href="ce://approve">Approve Escrow (ce://approve)</a>
+            <a class="btn" href="https://apps.ce-net.com/approve" target="_blank" rel="noopener noreferrer">Mobile Passkey Fallback</a>
+          </div>
+        </div>
+
+        <aside class="hero-orbit" aria-label="Global digital-twin compute mesh schematic">
+          <svg class="orbit-svg" viewBox="0 0 360 206" role="img" aria-label="Global compute mesh nodes in Stockholm, Frankfurt, Nairobi, and Virginia">
+            <rect width="360" height="206" fill="#050706" rx="2" />
+            <g stroke="#3bf59c" stroke-opacity="0.18" stroke-width="1">
+              <line x1="0" y1="162" x2="360" y2="162" />
+              <line x1="0" y1="184" x2="360" y2="184" />
+              <line x1="180" y1="162" x2="180" y2="206" />
+              <line x1="120" y1="162" x2="60" y2="206" />
+              <line x1="240" y1="162" x2="300" y2="206" />
+            </g>
+            <g transform="translate(180, 92)">
+              <circle r="68" fill="none" stroke="#3bf59c" stroke-opacity="0.34" stroke-width="1.2" />
+              <ellipse rx="68" ry="26" fill="none" stroke="#3bf59c" stroke-opacity="0.28" stroke-width="1" />
+              <ellipse rx="68" ry="26" transform="rotate(32)" fill="none" stroke="#f5a524" stroke-opacity="0.42" stroke-width="1.1" />
+              <ellipse rx="28" ry="68" fill="none" stroke="#3bf59c" stroke-opacity="0.22" stroke-width="1" />
+              <polygon points="0,-24 24,0 0,24 -24,0" fill="#08120c" stroke="#f5a524" stroke-width="1.8" />
+              <polygon points="0,-12 12,0 0,12 -12,0" fill="none" stroke="#3bf59c" stroke-width="1.2" />
+              <circle cx="-44" cy="-30" r="4" fill="#3bf59c" />
+              <text x="-36" y="-27" fill="#e8e6e0" font-family="JetBrains Mono, monospace" font-size="9">STO·SE</text>
+              <circle cx="44" cy="-22" r="4" fill="#ff4258" />
+              <text x="51" y="-19" fill="#e8e6e0" font-family="JetBrains Mono, monospace" font-size="9">IAD·US</text>
+              <circle cx="34" cy="36" r="4" fill="#f5a524" />
+              <text x="41" y="39" fill="#e8e6e0" font-family="JetBrains Mono, monospace" font-size="9">NBO·KE</text>
+              <circle cx="-48" cy="30" r="4" fill="#ab9fd8" />
+              <text x="-94" y="33" fill="#e8e6e0" font-family="JetBrains Mono, monospace" font-size="9">FRA·DE</text>
+            </g>
+            <text x="12" y="18" fill="#f5a524" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="1.4">● LIVE PQC COMPUTE GRID</text>
+            <text x="348" y="18" text-anchor="end" fill="#3bf59c" font-family="JetBrains Mono, monospace" font-size="9.5">ML-KEM-768</text>
+          </svg>
+          <div class="orbit-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-label">Sandbox Ceiling</div>
+              <div class="mini-stat-val">0-FS · 0-NET · 0-ENV</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Host Payout Split</div>
+              <div class="mini-stat-val">80% HOST / 20% FEE</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Airbnb-Style Instant Hero Search Pill Bar -->
+      <form class="airbnb-search" id="heroSearchForm" aria-label="Instant node search bar">
+        <div class="search-field">
+          <label for="heroType">Hardware</label>
+          <select id="heroType">
+            <option value="ALL">All Hardware (GPU / CPU / WASM)</option>
+            <option value="GPU">GPU (RTX 4090 / H100 / Qwen4)</option>
+            <option value="CPU">CPU (ARM64 / Multi-Core Build)</option>
+            <option value="WASM">WASM (Zero-Trust Fuel Nodes)</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="heroRegion">Region</label>
+          <select id="heroRegion">
+            <option value="ALL">Global Mesh (All Regions)</option>
+            <option value="EU">EU (Stockholm SE / Frankfurt DE)</option>
+            <option value="Kenya">Africa-East (Nairobi KE)</option>
+            <option value="US">US-East (Virginia US)</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="heroMaxPrice">Max Price ($/hr)</label>
+          <select id="heroMaxPrice">
+            <option value="999">Any Price ($/hr)</option>
+            <option value="0.50">Up to $0.50 / hr</option>
+            <option value="1.00">Up to $1.00 / hr</option>
+            <option value="1.50">Up to $1.50 / hr</option>
+            <option value="2.50">Up to $2.50 / hr</option>
+          </select>
+        </div>
+        <button type="submit" class="btn primary" id="btnHeroSearch">Search Nodes -&gt;</button>
+      </form>
+
+      <!-- Multi-Company Agent Network Live Badge Strip -->
+      <div class="multi-org-strip">
+        <div class="multi-org-copy">
+          <strong>● MULTI-COMPANY AGENT NETWORK ACTIVE:</strong> Isolated AI teams across independent legal entities rent burst GPU, CPU &amp; WASM capacity from each other using 5-hop attenuated Ed25519 grants — zero cross-tenant filesystem, secret, or network leakage.
+        </div>
+        <div class="org-badges">
+          <span class="pill emerald">org:ce-net (SE)</span>
+          <span class="pill amber">org:nordic-fab (SE)</span>
+          <span class="pill violet">org:nairobi-robotics (KE)</span>
+          <span class="pill blue">org:solstice-labs (US)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI STRIP -->
+    <section class="kpi-grid" aria-label="Marketplace telemetry metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Upstream ce://market Catalog</div>
+        <div class="kpi-val num" id="kpiMarketItems">--</div>
+        <div class="kpi-sub" id="backendStatus">Syncing ce://market...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Verified Compute Hosts</div>
+        <div class="kpi-val num" id="kpiOffers">--</div>
+        <div class="kpi-sub">GPU · CPU · Sandboxed WASM</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Checked Integer Split</div>
+        <div class="kpi-val num">80% / 20%</div>
+        <div class="kpi-sub">USD · EUR · SEK · KES</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Safety &amp; Passkey Vault</div>
+        <div class="kpi-val num">&lt;= 85% Load</div>
+        <div class="kpi-sub">AC-Only · Pay @ ce://approve</div>
+      </div>
+    </section>
+
+    <!-- FLOW & CURRENCY SWITCHER -->
+    <div class="flow-switch">
+      <div class="flow-tabs" role="group" aria-label="Jump to primary flows">
+        <a class="btn emerald" href="#book-compute">01 / Book Compute (Rent Nodes)</a>
+        <a class="btn primary" href="#host-compute">02 / Host Compute (Earn in 60s)</a>
+        <a class="btn" href="#launch-cinema">03 / Launch Cinema</a>
+        <a class="btn" href="#market-catalog">04 / Live ce://market Ledger</a>
+      </div>
+      <div class="currency-bar" role="group" aria-label="Display currency selector">
+        <span class="mono" style="font-size:11px;color:var(--ink-2)">CURRENCY:</span>
+        <button type="button" class="btn active" data-cur="USD">USD $</button>
+        <button type="button" class="btn" data-cur="EUR">EUR €</button>
+        <button type="button" class="btn" data-cur="SEK">SEK kr</button>
+        <button type="button" class="btn" data-cur="KES">KES</button>
+      </div>
+    </div>
+
+    <!-- FLOW 01: BOOK COMPUTE ("RENT VERIFIED NODES") -->
+    <section class="panel bracketed" id="book-compute" aria-labelledby="book-heading">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">01 / Book Compute — Rent Verified Nodes</div>
+          <h2 id="book-heading">Live Searchable Host Grid &amp; 1-Click Sandboxed Dispatch</h2>
+        </div>
+        <span class="pill emerald" id="matchCountBadge">Showing all verified hosts</span>
+      </div>
+
+      <div class="filter-bar">
+        <label class="field" for="filterQuery">Search Hosts, Hardware, Org or Region
+          <input id="filterQuery" type="search" placeholder="e.g. RTX 4090, Qwen4, ARM64, Stockholm, Nairobi..." />
+        </label>
+        <label class="field" for="filterType">Compute Type
+          <select id="filterType">
+            <option value="ALL">All Types</option>
+            <option value="GPU">GPU</option>
+            <option value="CPU">CPU</option>
+            <option value="WASM">WASM</option>
+          </select>
+        </label>
+        <label class="field" for="filterRegion">Region
+          <select id="filterRegion">
+            <option value="ALL">All Regions</option>
+            <option value="EU">EU (SE / DE)</option>
+            <option value="Kenya">Africa-East (KE)</option>
+            <option value="US">US-East (US)</option>
+          </select>
+        </label>
+        <label class="field" for="filterMaxUsd">Max Hourly Rate (USD)
+          <select id="filterMaxUsd">
+            <option value="999">Any $/hr</option>
+            <option value="0.50">&lt;= $0.50/hr</option>
+            <option value="1.00">&lt;= $1.00/hr</option>
+            <option value="1.50">&lt;= $1.50/hr</option>
+            <option value="2.50">&lt;= $2.50/hr</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-checks">
+        <label class="check-inline" for="filterLegalOnly">
+          <input id="filterLegalOnly" type="checkbox" />
+          <span>Verified Companies Only (ce://legal badge)</span>
+        </label>
+        <label class="check-inline" for="filterMinTrust">
+          <span>Min ce://trust Score: <strong id="filterMinTrustVal" class="num">85</strong>/100</span>
+          <input id="filterMinTrust" type="range" min="0" max="99" value="85" style="width:140px" />
+        </label>
+        <button type="button" class="btn" id="btnResetFilters">Reset Filters</button>
+      </div>
+
+      <div class="offer-grid" id="offerGrid"></div>
+    </section>
+
+    <!-- 1-CLICK BOOK & DISPATCH SANDBOXED JOB DRAWER -->
+    <section class="panel bracketed" id="dispatch-drawer" aria-labelledby="dispatch-heading">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Book &amp; Dispatch Drawer — Wired to ce://wasm-jobs + ce://market + ce://approve</div>
+          <h2 id="dispatch-heading">Stage Escrow &amp; Dispatch Zero-Trust Sandboxed Job</h2>
+        </div>
+        <span class="pill crimson">Pay Passkey Lock Enforced @ ce://approve</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3>Job Specification &amp; Multi-Currency Escrow Quote</h3>
+          <div class="form-grid">
+            <label class="field" for="offerSelect">Selected Verified Host
+              <select id="offerSelect"></select>
+            </label>
+            <label class="field" for="buyerId">Buyer Agent / Company ID
+              <input id="buyerId" type="text" value="org:nordic-fab.agent.alpha" />
+            </label>
+            <label class="field" for="workloadMode">Workload Kernel
+              <select id="workloadMode">
+                <option value="compute_primes.wasm">compute_primes.wasm (Zero-Trust WASM)</option>
+                <option value="qwen4-35b-a3b-batch">Qwen4-35B-A3B Inference Batch (ggml-rpc)</option>
+                <option value="blood-0.0.26-release">Blood 0.0.26 Release Build &amp; Test</option>
+                <option value="custom-wasm-cid">Custom BLAKE3 WASM CID</option>
+              </select>
+            </label>
+            <label class="field" for="quoteFuel">WASM Fuel Budget (1..50M)
+              <input id="quoteFuel" type="number" value="4000000" min="1" max="50000000" />
+            </label>
+            <label class="field" for="quoteHours">Booking Duration (Hours)
+              <input id="quoteHours" type="number" value="2" min="1" max="720" />
+            </label>
+            <label class="field" for="sigRef">Owner Passkey Ref (ce://approve)
+              <input id="sigRef" type="text" placeholder="Leave empty to verify Pay lock" />
+            </label>
+          </div>
+
+          <div class="badge-row" style="margin-bottom:12px">
+            <span class="pill emerald">allow_fs: false (Zero WASI Preopens)</span>
+            <span class="pill emerald">allow_net: false</span>
+            <span class="pill emerald">allow_env: false</span>
+            <span class="pill amber">RAM &lt;= 256 MiB · Wall &lt;= 30s</span>
+          </div>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn primary" id="btnQuote">Compute Quote &amp; Stage Escrow</button>
+            <button type="button" class="btn emerald" id="btnDispatch">Generate Dispatch Receipt</button>
+            <button type="button" class="btn" id="btnSelfTrade">Test Self-Trade Defense</button>
+            <button type="button" class="btn vault" id="btnTestEscape">Test Escape Denial</button>
+          </div>
+        </div>
+
+        <div>
+          <h3>Live Escrow Quote, Isolation Gate &amp; CLI Dispatch Proof</h3>
+          <pre id="quoteOut">Select any verified node above or click Compute Quote to stage metered multi-currency escrow through ce://market.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOW 02: HOST COMPUTE ("LIST YOUR HARDWARE") -->
+    <section class="panel bracketed" id="host-compute" aria-labelledby="host-heading">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">02 / Host Compute — List Your Hardware in 60 Seconds</div>
+          <h2 id="host-heading">Host Earnings Calculator, 1-Command Onboarding &amp; Listing Generator</h2>
+        </div>
+        <span class="pill emerald">Zero-Trust WASM Isolation Guaranteed</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Interactive Host Earnings Calculator -->
+        <div>
+          <h3>Interactive Host Earnings Calculator (80% Net Host Payout)</h3>
+          <div class="form-grid">
+            <label class="field" for="calcPreset">Hardware Class Preset
+              <select id="calcPreset">
+                <option value="rtx4090">NVIDIA RTX 4090 24GB ($1.20/hr)</option>
+                <option value="h100">H100 / A100 80GB Slot ($1.90/hr)</option>
+                <option value="arm16">16-Core ARM64 Server ($0.85/hr)</option>
+                <option value="wasm8">8-Core x86_64 WASM Node ($0.45/hr)</option>
+                <option value="qwen4">AC Laptop Qwen4 Pool ($1.50/hr)</option>
+              </select>
+            </label>
+            <label class="field" for="calcRate">Hourly Rate (USD / Node)
+              <input id="calcRate" type="number" step="0.05" min="0.10" max="50" value="1.20" />
+            </label>
+            <label class="field" for="calcNodes">Nodes / GPUs: <span id="calcNodesVal" class="num">2</span>
+              <input id="calcNodes" type="range" min="1" max="32" value="2" />
+            </label>
+            <label class="field" for="calcCores">CPU / WASM Cores per Node: <span id="calcCoresVal" class="num">16</span>
+              <input id="calcCores" type="range" min="4" max="128" step="4" value="16" />
+            </label>
+            <label class="field" for="calcHours">Active Hours / Day: <span id="calcHoursVal" class="num">14</span>h
+              <input id="calcHours" type="range" min="1" max="24" value="14" />
+            </label>
+            <label class="field" for="calcUtil">Load Cap / Utilization (&lt;= 85%): <span id="calcUtilVal" class="num">75</span>%
+              <input id="calcUtil" type="range" min="20" max="85" value="75" />
+            </label>
+          </div>
+
+          <div class="earn-cards" id="earnCards">
+            <div class="earn-box active" data-earn-cur="USD">
+              <div class="earn-cur">USD / MONTH (NET 80%)</div>
+              <div class="earn-month num" id="earnMonthUSD">--</div>
+              <div class="earn-daily num" id="earnDayUSD">-- / day</div>
+            </div>
+            <div class="earn-box" data-earn-cur="EUR">
+              <div class="earn-cur">EUR / MONTH (NET 80%)</div>
+              <div class="earn-month num" id="earnMonthEUR">--</div>
+              <div class="earn-daily num" id="earnDayEUR">-- / day</div>
+            </div>
+            <div class="earn-box" data-earn-cur="SEK">
+              <div class="earn-cur">SEK / MONTH (NET 80%)</div>
+              <div class="earn-month num" id="earnMonthSEK">--</div>
+              <div class="earn-daily num" id="earnDaySEK">-- / day</div>
+            </div>
+            <div class="earn-box" data-earn-cur="KES">
+              <div class="earn-cur">KES / MONTH (NET 80%)</div>
+              <div class="earn-month num" id="earnMonthKES">--</div>
+              <div class="earn-daily num" id="earnDayKES">-- / day</div>
+            </div>
+          </div>
+
+          <p class="mono" style="font-size:11px;color:var(--ink-2);margin:0 0 12px" id="earnSummary">
+            Checked integer math: 80% seller payout / 20% protocol fee · hard load ceiling &lt;= 85%.
+          </p>
+
+          <!-- Zero-Trust Isolation Guarantees -->
+          <div class="iso-grid">
+            <div class="iso-chip">
+              <strong>ZERO-FS SANDBOX</strong>
+              Zero WASI preopens (`EBADF` on host path probes) + `allow_env: false`.
+            </div>
+            <div class="iso-chip">
+              <strong>HARD FUEL &amp; RAM CAPS</strong>
+              Max 50M fuel, 256 MiB RAM, 30s worker watchdog kills infinite loops.
+            </div>
+            <div class="iso-chip">
+              <strong>AC-ONLY BATTERY GUARD</strong>
+              Never enrolls discharging laptops; pauses hosting if load &gt; 85%.
+            </div>
+          </div>
+        </div>
+
+        <!-- 60-Second Onboarding + Instant Listing Generator -->
+        <div>
+          <h3>60-Second 1-Command Host Onboarding</h3>
+          <div class="cmd-tabs" role="group" aria-label="Onboarding command mode">
+            <button type="button" class="btn active" data-cmd="curl">1-Command Host</button>
+            <button type="button" class="btn" data-cmd="script">Pure Blood 0.0.26</button>
+            <button type="button" class="btn" data-cmd="cli">ce-market-cli</button>
+            <button type="button" class="btn primary" id="btnCopyOnboard">Copy Command</button>
+          </div>
+          <pre id="onboardCmd"># 60-second host enrollment (MIT · Pure Blood 0.0.26 · &lt;= 85% load ceiling)
+ce-market-cli catalog-publish "cmp-host-$(hostname -s)" \
+  "Airbnb for Compute Host: $(hostname -s) (RTX-4090-24G · load&lt;=80%)" \
+  "host.$(hostname -s)" Compute "ce://compute-market/hosts/$(hostname -s)" \
+  --price-minor 120 --currency USD --visibility PublicCommercial</pre>
+
+          <h3 style="margin-top:16px">Instant ce://market Listing Generator</h3>
+          <div class="form-grid">
+            <label class="field" for="genNodeId">Node ID
+              <input id="genNodeId" type="text" value="stockholm-rtx4090-01" />
+            </label>
+            <label class="field" for="genSeller">Host / Org Principal
+              <input id="genSeller" type="text" value="org:nordic-studio.host" />
+            </label>
+            <label class="field" for="genType">Hardware Tier
+              <select id="genType">
+                <option value="GPU">GPU (RTX / H100 / Qwen4)</option>
+                <option value="CPU">CPU (Multi-Core Build)</option>
+                <option value="WASM">WASM (Zero-Trust Fuel)</option>
+              </select>
+            </label>
+            <label class="field" for="genRegion">Region
+              <select id="genRegion">
+                <option value="EU-North (SE)|EU">EU-North (SE)</option>
+                <option value="EU-Central (DE)|EU">EU-Central (DE)</option>
+                <option value="Africa-East (KE)|Kenya">Africa-East (KE)</option>
+                <option value="US-East (VA)|US">US-East (VA)</option>
+              </select>
+            </label>
+            <label class="field" for="genPrice">Price (USD / hr)
+              <input id="genPrice" type="number" step="0.05" min="0.10" max="50" value="1.15" />
+            </label>
+            <label class="field" for="genLoad">Max Load % (10..85)
+              <input id="genLoad" type="number" min="10" max="85" value="80" />
+            </label>
+          </div>
+          <div class="hero-cta-row">
+            <button type="button" class="btn emerald" id="btnGenListing">Generate Listing &amp; Add Preview</button>
+            <button type="button" class="btn" id="btnCopyListing">Copy CLI Command</button>
+          </div>
+          <pre id="genOut"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOW 03: LAUNCH CINEMA PLAYER -->
+    <section class="panel bracketed" id="launch-cinema" aria-labelledby="cinema-heading">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">03 / Launch Cinema — Airbnb for Compute</div>
+          <h2 id="cinema-heading">Watch the Official Launch Film (16:9 Widescreen &amp; 9:16 Vertical)</h2>
+        </div>
+        <div class="nav-bar" role="group" aria-label="Cinema aspect ratio selector">
+          <button type="button" class="btn active" id="btnAspect16x9">16:9 Widescreen</button>
+          <button type="button" class="btn" id="btnAspect9x16">9:16 Vertical Cut</button>
+          <button type="button" class="btn" id="btnReloadCinema">Check Video Stream</button>
+        </div>
+      </div>
+
+      <div class="cinema-wrap">
+        <div class="video-stage">
+          <video id="cinemaPlayer" class="video-player" controls playsinline preload="metadata" poster="./media/airbnb-for-compute-poster.svg" aria-label="Airbnb for Compute launch film player">
+            <source id="cinemaSource" src="./media/airbnb-for-compute-16x9.mp4" type="video/mp4" />
+            Your browser does not support HTML5 MP4 playback.
+          </video>
+          <div class="notice" id="cinemaStatus" style="width:100%" data-state="info">
+            Wired to ./media/airbnb-for-compute-16x9.mp4 &amp; ./media/airbnb-for-compute-9x16.mp4 · archival poster active if MP4 encode is still finalizing.
+          </div>
+        </div>
+
+        <div class="cinema-side">
+          <div class="panel" style="padding:14px">
+            <h3>Launch Film Specifications</h3>
+            <p class="mono" style="font-size:11.5px;color:var(--ink-2);margin:0 0 10px">
+              Render pipeline: Linux-offloaded H.264 MP4 · -14 LUFS procedural audio · Zero Chromium · Archival Letterpress × Digital-Twin Wireframe.
+            </p>
+            <div class="badge-row">
+              <span class="pill amber">16:9 ./media/airbnb-for-compute-16x9.mp4</span>
+              <span class="pill emerald">9:16 ./media/airbnb-for-compute-9x16.mp4</span>
+              <span class="pill">Poster: ./media/airbnb-for-compute-poster.svg</span>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:14px">
+            <h3>Visual &amp; Brand System Links</h3>
+            <p style="font-size:13px;color:var(--ink-2);margin:0 0 10px">
+              Full Airbnb for Compute sub-brand kit, copy bank, social plates, and 64×64 SVG marks live independently on <span class="mono">ce://brand</span>.
+            </p>
+            <div class="hero-cta-row" style="margin:0">
+              <a class="btn primary" href="ce://brand">Open ce://brand Kit</a>
+              <a class="btn" href="./media/airbnb-for-compute-poster.svg" download>Download SVG Poster</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOW 04: LIVE RECURSIVE CE://MARKET CATALOG -->
+    <section class="panel" id="market-catalog" aria-labelledby="catalog-heading">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">04 / Single Sovereign Commerce Backend (Zero Duplicate DB)</div>
+          <h2 id="catalog-heading">Live Recursive Compute Catalog Exposed by ce://market</h2>
+        </div>
+        <span class="pill emerald" id="kpiMarketCompute">Loading ce://market compute items...</span>
+      </div>
+
+      <p style="margin:0 0 12px;color:var(--ink-2);font-size:13.5px">
+        All CE-Net vertical marketplaces use <strong>ce://market</strong> (<span class="mono">cell:ce.market@2.0.0</span>) as the sole catalog, integer quote, and escrow ledger. <strong>ce://compute-market</strong> maintains zero isolated marketplace database and enforces all 4 hardware passkey locks (<span class="mono">Pay</span>, <span class="mono">SignLegal</span>, <span class="mono">PermanentDelete</span>, <span class="mono">ExternalSend</span>) at <span class="mono">ce://approve</span>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Catalog ID</th>
+              <th scope="col">Title</th>
+              <th scope="col">Capability URI</th>
+              <th scope="col">Seller</th>
+              <th scope="col">Price / Visibility</th>
+            </tr>
+          </thead>
+          <tbody id="marketComputeTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>CE-Net Compute Market — Airbnb for Compute</strong> · v1.1.0 · MIT License · Pure Blood 0.0.26 · TRANA-CAP-CONTENT-1.0
+      </div>
+      <div class="footer-links">
+        <a href="ce://compute-market">ce://compute-market</a>
+        <a href="https://compute-market.ce-net.com">https://compute-market.ce-net.com</a>
+        <a href="ce://wasm-jobs">ce://wasm-jobs</a>
+        <a href="ce://market">ce://market</a>
+        <a href="ce://trust">ce://trust</a>
+        <a href="ce://legal">ce://legal</a>
+        <a href="ce://brand">ce://brand</a>
+        <a href="ce://approve">ce://approve</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

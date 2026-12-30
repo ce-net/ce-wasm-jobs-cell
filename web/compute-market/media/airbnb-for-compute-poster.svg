@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="CE-Net Airbnb for Compute launch film poster">
+  <defs>
+    <radialGradient id="amberGlow" cx="28%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#f5a524" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#050706" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emeraldGlow" cx="76%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#3bf59c" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#050706" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#3bf59c" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="#050706"/>
+  <rect width="1280" height="720" fill="url(#amberGlow)"/>
+  <rect width="1280" height="720" fill="url(#emeraldGlow)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+
+  <!-- Perspective wireframe horizon grid -->
+  <g stroke="#3bf59c" stroke-opacity="0.22" stroke-width="1">
+    <line x1="0" y1="540" x2="1280" y2="540"/>
+    <line x1="0" y1="575" x2="1280" y2="575"/>
+    <line x1="0" y1="620" x2="1280" y2="620"/>
+    <line x1="0" y1="676" x2="1280" y2="676"/>
+    <line x1="640" y1="540" x2="640" y2="720"/>
+    <line x1="510" y1="540" x2="360" y2="720"/>
+    <line x1="770" y1="540" x2="920" y2="720"/>
+    <line x1="360" y1="540" x2="40" y2="720"/>
+    <line x1="920" y1="540" x2="1240" y2="720"/>
+  </g>
+
+  <!-- Machined frame & corner registration ticks -->
+  <rect x="26" y="24" width="1228" height="672" fill="none" stroke="#e3e1dd" stroke-opacity="0.16" stroke-width="1"/>
+  <g stroke="#f5a524" stroke-width="2.5" fill="none">
+    <path d="M26 54 V24 H56"/>
+    <path d="M1224 24 H1254 V54"/>
+    <path d="M26 666 V696 H56"/>
+    <path d="M1224 696 H1254 V666"/>
+  </g>
+
+  <!-- Top telemetry bar -->
+  <text x="54" y="64" fill="#f5a524" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="3">● CE-NET // AIRBNB FOR COMPUTE</text>
+  <text x="1224" y="64" text-anchor="end" fill="#8a968e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="2">LAUNCH CINEMA · 16:9 / 9:16 · MIT</text>
+  <line x1="54" y1="80" x2="1224" y2="80" stroke="#e3e1dd" stroke-opacity="0.14"/>
+
+  <!-- Left Archival Letterpress Plates -->
+  <text x="64" y="168" fill="#f5a524" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" letter-spacing="4">CE-NET PRESENTS</text>
+
+  <rect x="60" y="190" width="540" height="104" fill="#f5a524"/>
+  <text x="82" y="268" fill="#050706" font-family="system-ui, -apple-system, sans-serif" font-size="76" font-weight="800" letter-spacing="2">AIRBNB FOR</text>
+
+  <rect x="60" y="308" width="460" height="104" fill="#3bf59c"/>
+  <text x="82" y="386" fill="#050706" font-family="system-ui, -apple-system, sans-serif" font-size="76" font-weight="800" letter-spacing="2">COMPUTE</text>
+
+  <text x="64" y="456" fill="#e3e1dd" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">Rent idle GPUs, CPUs &amp; sandboxed WASM nodes.</text>
+  <text x="64" y="488" fill="#9fb0a5" font-family="system-ui, -apple-system, sans-serif" font-size="20">Or plug in your own hardware and earn in 60 seconds.</text>
+
+  <!-- URI Pill -->
+  <rect x="64" y="518" width="560" height="44" fill="#0a0f0c" stroke="#3bf59c" stroke-opacity="0.5"/>
+  <text x="86" y="546" fill="#3bf59c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">ce://compute-market</text>
+  <text x="315" y="546" fill="#e3e1dd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">compute-market.ce-net.com</text>
+
+  <!-- Badges -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">
+    <rect x="64" y="582" width="132" height="28" fill="#0d130f" stroke="#3bf59c" stroke-opacity="0.45"/>
+    <text x="130" y="601" text-anchor="middle" fill="#3bf59c">MIT LICENSE</text>
+    <rect x="206" y="582" width="166" height="28" fill="#0d130f" stroke="#ff4258" stroke-opacity="0.5"/>
+    <text x="289" y="601" text-anchor="middle" fill="#ff6b7c">PURE BLOOD 0.0.26</text>
+    <rect x="382" y="582" width="160" height="28" fill="#0d130f" stroke="#f5a524" stroke-opacity="0.5"/>
+    <text x="462" y="601" text-anchor="middle" fill="#f5a524">USD·EUR·SEK·KES</text>
+  </g>
+
+  <!-- Right Digital-Twin Orbital Wireframe Globe -->
+  <g transform="translate(955, 345)">
+    <circle r="196" fill="none" stroke="#3bf59c" stroke-opacity="0.32" stroke-width="1.5"/>
+    <ellipse rx="196" ry="74" fill="none" stroke="#3bf59c" stroke-opacity="0.28" stroke-width="1.2"/>
+    <ellipse rx="196" ry="74" transform="rotate(34)" fill="none" stroke="#f5a524" stroke-opacity="0.36" stroke-width="1.2"/>
+    <ellipse rx="196" ry="74" transform="rotate(-34)" fill="none" stroke="#3bf59c" stroke-opacity="0.24" stroke-width="1.2"/>
+    <ellipse rx="84" ry="196" fill="none" stroke="#3bf59c" stroke-opacity="0.22" stroke-width="1"/>
+    <!-- Central diamond compute core -->
+    <polygon points="0,-64 64,0 0,64 -64,0" fill="#09110c" stroke="#f5a524" stroke-width="2.2"/>
+    <polygon points="0,-36 36,0 0,36 -36,0" fill="none" stroke="#3bf59c" stroke-width="1.5"/>
+    <!-- Play icon in core -->
+    <polygon points="-10,-16 20,0 -10,16" fill="#f5a524"/>
+    <!-- Mesh region nodes -->
+    <circle cx="-118" cy="-86" r="6" fill="#3bf59c"/>
+    <text x="-104" y="-82" fill="#e3e1dd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">STO · SE</text>
+    <circle cx="116" cy="-68" r="6" fill="#ff4258"/>
+    <text x="128" y="-64" fill="#e3e1dd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">IAD · US</text>
+    <circle cx="96" cy="112" r="6" fill="#f5a524"/>
+    <text x="110" y="116" fill="#e3e1dd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">NBO · KE</text>
+    <circle cx="-126" cy="96" r="6" fill="#ab9fd8"/>
+    <text x="-112" y="100" fill="#e3e1dd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">FRA · DE</text>
+  </g>
+
+  <text x="54" y="672" fill="#708076" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="2">DIGITAL TWIN × HACKER TELEMETRY × ARCHIVAL LETTERPRESS</text>
+  <text x="1224" y="672" text-anchor="end" fill="#3bf59c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="2">POWERED BY CE://MARKET · PAY LOCK @ CE://APPROVE</text>
+</svg>

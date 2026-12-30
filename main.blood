@@ -5,7 +5,7 @@ pub fn main() -> u8 fails { std.sys.IoError } {
         let args = std.os.args()
         if args.is_empty() || args[0] == "status" {
             let pay_locked = is_passkey_locked_action("Pay")
-            let msg = "{\"cell\":\"$CELL_ID\",\"protocol\":\"$PROTOCOL_TAG\",\"engine\":\"$ENGINE_TAG\",\"version\":\"$SERVER_VERSION\",\"backend_market\":\"ce://market\",\"vault\":\"$VAULT_URI\",\"pay_passkey_locked\":$pay_locked,\"passkey_locks\":[\"Pay\",\"SignLegal\",\"PermanentDelete\",\"ExternalSend\"]}\n"
+            let msg = "{\"cell\":\"$CELL_ID\",\"brand\":\"$BRAND_TAG\",\"license\":\"$LICENSE_TAG\",\"protocol\":\"$PROTOCOL_TAG\",\"engine\":\"$ENGINE_TAG\",\"version\":\"$SERVER_VERSION\",\"market_uri\":\"ce://compute-market\",\"backend_market\":\"ce://market\",\"vault\":\"$VAULT_URI\",\"currencies\":[\"USD\",\"EUR\",\"SEK\",\"KES\"],\"pay_passkey_locked\":$pay_locked,\"passkey_locks\":[\"Pay\",\"SignLegal\",\"PermanentDelete\",\"ExternalSend\"]}\n"
             std.sys.Stdio.write_out(std.bytes.of_str(msg).view_of())?
             return 0
         }

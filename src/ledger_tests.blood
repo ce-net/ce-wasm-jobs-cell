@@ -360,3 +360,20 @@ test "pricing rejects overflow and invalid unit rates fail-closed" {
     let p_ovf = price_fuel_checked(999999999999, 50000)
     assert !p_ovf.ok && p_ovf.error_code == "OverflowDenied"
 }
+
+test "multi-currency integer pricing (USD/EUR/SEK/KES) and Airbnb for Compute MIT metadata" {
+    assert BRAND_TAG == "Airbnb for Compute"
+    assert LICENSE_TAG == "MIT"
+    assert SERVER_VERSION == "1.1.0"
+    let p = price_fuel_checked(40000000, 25000)
+    assert p.ok
+    assert p.gross_micro_usd == 1000000
+    assert p.platform_fee_micro_usd == 200000
+    assert p.seller_payout_micro_usd == 800000
+    assert p.gross_eur_cents == 92
+    assert p.seller_payout_eur_cents == 73
+    assert p.gross_sek_ore == 1085
+    assert p.seller_payout_sek_ore == 868
+    assert p.gross_kes_cents == 12900
+    assert p.seller_payout_kes_cents == 10320
+}

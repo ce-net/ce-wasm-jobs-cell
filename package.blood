@@ -1,6 +1,6 @@
 Package {
     name: "ce_wasm_jobs"
-    version: "1.0.0"
+    version: "1.1.0"
     entry: "ce_wasm_jobs.main"
     caps: [.Stdio, .Clock, .Env]
 }
