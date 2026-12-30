@@ -1,0 +1,801 @@
+namespace ce_wasm_jobs
+
+pub const CELL_ID: str = "cell:ce.wasm_jobs@1.0.0"
+pub const PROTOCOL_TAG: str = "TRANA-CAP-CONTENT-1.0"
+pub const ENGINE_TAG: str = "pure-blood-0.0.26"
+pub const SERVER_VERSION: str = "1.0.0"
+pub const VAULT_URI: str = "ce://approve"
+
+pub const RIGHT_COMPUTE_SUBMIT: str = "compute.submit"
+pub const RIGHT_COMPUTE_OFFER: str = "compute.offer"
+pub const RIGHT_ESCROW_METER: str = "escrow.meter"
+pub const RIGHT_ESCROW_SETTLE: str = "escrow.settle"
+pub const RIGHT_DELEGATE: str = "grant.delegate"
+pub const RIGHT_ADMIN: str = "compute.admin"
+
+pub const MAX_FUEL_CAP: u64 = 50000000
+pub const MAX_MEMORY_MIB_CAP: u64 = 256
+pub const MAX_WALL_MS_CAP: u64 = 30000
+pub const MAX_COMPUTE_LOAD_PCT: u64 = 85
+pub const PLATFORM_FEE_BPS: u64 = 2000
+pub const BPS_DENOM: u64 = 10000
+pub const KES_PER_USD_MILLIS: u64 = 129000
+pub const MAX_MICRO_USD_SAFE: u64 = 1000000000000
+
+@derive(std.Json)
+pub struct CapGrant {
+    pub grant_id: str
+    pub subject: str
+    pub issuer: str
+    pub org_scope: str
+    pub rights: Vec<str>
+    pub expires_at_s: u64
+    pub revoked: bool
+}
+
+@derive(Copy, std.Json)
+pub struct WasmBudget {
+    pub max_fuel: u64
+    pub max_memory_mib: u64
+    pub max_wall_ms: u64
+    pub allow_fs: bool
+    pub allow_net: bool
+    pub allow_env: bool
+}
+
+@derive(std.Json)
+pub struct ComputeOffer {
+    pub offer_id: str
+    pub seller_id: str
+    pub node_uri: str
+    pub org_scope: str
+    pub arch: str
+    pub wasm_runtime: str
+    pub cpu_cores: u64
+    pub ram_gb: u64
+    pub max_load_pct: u64
+    pub price_micro_usd_per_1m_fuel: u64
+    pub active: bool
+}
+
+@derive(std.Json)
+pub struct PriceBreakdown {
+    pub ok: bool
+    pub error_code: str
+    pub gross_micro_usd: u64
+    pub platform_fee_micro_usd: u64
+    pub seller_payout_micro_usd: u64
+    pub gross_kes_cents: u64
+    pub seller_payout_kes_cents: u64
+}
+
+@derive(std.Json)
+pub struct WasmJobRequest {
+    pub job_id: str
+    pub buyer_id: str
+    pub offer_id: str
+    pub org_scope: str
+    pub wasm_cid: str
+    pub entrypoint: str
+    pub budget: WasmBudget
+}
+
+@derive(std.Json)
+pub struct WasmJob {
+    pub job_id: str
+    pub buyer_id: str
+    pub seller_id: str
+    pub offer_id: str
+    pub org_scope: str
+    pub wasm_cid: str
+    pub entrypoint: str
+    pub budget: WasmBudget
+    pub state: str
+    pub max_escrow_micro_usd: u64
+    pub actual_micro_usd: u64
+    pub platform_fee_micro_usd: u64
+    pub seller_payout_micro_usd: u64
+    pub actual_kes_cents: u64
+    pub fuel_used: u64
+    pub peak_mem_mib: u64
+    pub wall_ms: u64
+    pub sandbox_verdict: str
+    pub output_cid: str
+    pub receipt_cid: str
+    pub owner_sig_ref: str
+    pub created_at_s: u64
+    pub updated_at_s: u64
+}
+
+@derive(std.Json)
+pub struct AuthDecision {
+    pub allowed: bool
+    pub error_code: str
+    pub reason: str
+}
+
+@derive(std.Json)
+pub struct OpOutcome {
+    pub ok: bool
+    pub error_code: str
+    pub message: str
+    pub cid: str
+    pub amount_micro_usd: u64
+    pub amount_kes_cents: u64
+}
+
+pub struct ComputeLedger {
+    pub offers: Vec<ComputeOffer>
+    pub jobs: Vec<WasmJob>
+    pub revoked_grants: Vec<str>
+    pub total_admitted: u64
+    pub total_denied: u64
+    pub total_settled: u64
+}
+
+
+pub fn clone_budget(b: WasmBudget) -> WasmBudget {
+    WasmBudget {
+        max_fuel: b.max_fuel,
+        max_memory_mib: b.max_memory_mib,
+        max_wall_ms: b.max_wall_ms,
+        allow_fs: b.allow_fs,
+        allow_net: b.allow_net,
+        allow_env: b.allow_env,
+    }
+}
+
+pub fn clone_offer(o: ComputeOffer) -> ComputeOffer {
+    ComputeOffer {
+        offer_id: o.offer_id.clone(),
+        seller_id: o.seller_id.clone(),
+        node_uri: o.node_uri.clone(),
+        org_scope: o.org_scope.clone(),
+        arch: o.arch.clone(),
+        wasm_runtime: o.wasm_runtime.clone(),
+        cpu_cores: o.cpu_cores,
+        ram_gb: o.ram_gb,
+        max_load_pct: o.max_load_pct,
+        price_micro_usd_per_1m_fuel: o.price_micro_usd_per_1m_fuel,
+        active: o.active,
+    }
+}
+
+pub fn new_ledger() -> ComputeLedger {
+    ComputeLedger {
+        offers: [],
+        jobs: [],
+        revoked_grants: [],
+        total_admitted: 0,
+        total_denied: 0,
+        total_settled: 0,
+    }
+}
+
+priv fn hex_nibble(n: u8) -> u8 {
+    if n < 10 { 48 + n } else { 87 + n }
+}
+
+pub fn blake3_hex(s: str, num_bytes: u64) -> str {
+    let raw = std.bytes.of_str(s)
+    let digest = std.hash.blake3(raw.view_of())
+    let limit = if num_bytes > 32 { 32 } else { num_bytes }
+    let out = std.bytes.Bytes.with_capacity(limit * 2)
+    for i in 0..limit {
+        let b = digest[i]
+        out.push_byte(hex_nibble(b >> 4))
+        out.push_byte(hex_nibble(b & 15))
+    }
+    out.to_str() catch { std.Malformed { .. } => "000000000000" }
+}
+
+pub fn compute_output_cid(job_id: str, output_payload: str) -> str {
+    let hex = blake3_hex("ce.wasm.output.v1|$job_id|$output_payload", 32)
+    "cid:wasm-out-$hex"
+}
+
+pub fn compute_receipt_cid(
+    job_id: str,
+    wasm_cid: str,
+    verdict: str,
+    fuel_used: u64,
+    wall_ms: u64,
+    output_cid: str,
+    actual_micro_usd: u64
+) -> str {
+    let payload = "ce.wasm.receipt.v1|$job_id|$wasm_cid|$verdict|$fuel_used|$wall_ms|$output_cid|$actual_micro_usd"
+    let hex = blake3_hex(payload, 32)
+    "cid:wasm-rcpt-$hex"
+}
+
+priv fn is_hex_byte(b: u8) -> bool {
+    (b >= 48 && b <= 57) || (b >= 97 && b <= 102)
+}
+
+pub fn is_valid_hex64(s: str) -> bool {
+    if s.len() != 64 { return false }
+    for i in 0..64 {
+        if !is_hex_byte(s.byte(i)) { return false }
+    }
+    true
+}
+
+pub fn is_loopback_router_leak(s: str) -> bool {
+    s.contains("127.0.0.1:7780") || s.contains("localhost:7780") || s.contains(":7780/ce/")
+}
+
+pub fn is_valid_ce_uri(uri: str) -> bool {
+    if uri.len() < 6 || uri.len() > 256 { return false }
+    if !uri.starts_with("ce://") { return false }
+    if is_loopback_router_leak(uri) { return false }
+    if uri.contains("..") || uri.contains("%2e") || uri.contains("%2E") { return false }
+    if uri.contains("127.0.0.1") || uri.contains("localhost") || uri.contains("@") { return false }
+    for i in 0..uri.len() {
+        let b = uri.byte(i)
+        if b <= 32 || b == 127 || b == 92 { return false }
+    }
+    true
+}
+
+pub fn contains_secret_family(s: str) -> bool {
+    s.contains("sk-proj-")
+        || s.contains("sk-ant-")
+        || s.contains("ghp_")
+        || s.contains("gho_")
+        || s.contains("AIzaSy")
+        || s.contains("AKIA")
+        || s.contains("xoxb-")
+        || s.contains("BEGIN PRIVATE KEY")
+        || s.contains("Bearer ")
+        || s.contains("ce_tok_")
+}
+
+pub fn is_passkey_locked_action(action: str) -> bool {
+    action == "Pay"
+        || action == "SignLegal"
+        || action == "PermanentDelete"
+        || action == "ExternalSend"
+}
+
+priv fn ascii_lower_trimmed(s: str) -> str {
+    let t = s.trim()
+    let out = std.bytes.Bytes.with_capacity(t.len())
+    for i in 0..t.len() {
+        let b = t.byte(i)
+        if b >= 65 && b <= 90 {
+            out.push_byte(b + 32)
+        } else {
+            out.push_byte(b)
+        }
+    }
+    out.to_str() catch { std.Malformed { .. } => t.clone() }
+}
+
+priv fn vec_contains_str(xs: Vec<str>, needle: str) -> bool {
+    for i in 0..xs.len() {
+        if xs[i] == needle { return true }
+    }
+    false
+}
+
+pub fn revoke_grant(mut st: ComputeLedger, grant_id: str) {
+    if !grant_id.is_empty() && !vec_contains_str(st.revoked_grants, grant_id) {
+        st.revoked_grants.push(grant_id.clone())
+    }
+}
+
+pub fn authorize(
+    st: ComputeLedger,
+    grant_opt: Option<CapGrant>,
+    required_right: str,
+    target_org: str,
+    now_s: u64
+) -> AuthDecision {
+    let .Some(g) = grant_opt else {
+        return AuthDecision {
+            allowed: false,
+            error_code: "MissingGrant",
+            reason: "Default-deny: capability grant required",
+        }
+    }
+    if g.grant_id.trim().is_empty() || g.subject.trim().is_empty() || g.issuer.trim().is_empty() {
+        return AuthDecision {
+            allowed: false,
+            error_code: "InvalidInput",
+            reason: "Grant fields must be non-empty",
+        }
+    }
+    if g.revoked || vec_contains_str(st.revoked_grants, g.grant_id) {
+        return AuthDecision {
+            allowed: false,
+            error_code: "RevokedGrant",
+            reason: "Capability grant has been revoked",
+        }
+    }
+    if g.expires_at_s == 0 || now_s >= g.expires_at_s {
+        return AuthDecision {
+            allowed: false,
+            error_code: "ExpiredGrant",
+            reason: "Capability grant is expired",
+        }
+    }
+    let is_admin = vec_contains_str(g.rights, RIGHT_ADMIN)
+    if !is_admin && !vec_contains_str(g.rights, required_right) {
+        return AuthDecision {
+            allowed: false,
+            error_code: "InsufficientRight",
+            reason: "Grant lacks required right: $required_right",
+        }
+    }
+    if !is_admin && g.org_scope != "*" && g.org_scope != target_org {
+        return AuthDecision {
+            allowed: false,
+            error_code: "ScopeDenied",
+            reason: "Grant org_scope does not cover $target_org",
+        }
+    }
+    AuthDecision {
+        allowed: true,
+        error_code: "OK",
+        reason: "Authorized",
+    }
+}
+
+pub struct DelegateResult {
+    pub ok: bool
+    pub error_code: str
+    pub grant: Option<CapGrant>
+}
+
+pub fn delegate_grant(
+    st: ComputeLedger,
+    parent: CapGrant,
+    new_grant_id: str,
+    new_subject: str,
+    new_org_scope: str,
+    new_rights: Vec<str>,
+    new_expires_at_s: u64,
+    now_s: u64
+) -> DelegateResult {
+    let auth = authorize(st, .Some(clone_grant(parent)), RIGHT_DELEGATE, parent.org_scope, now_s)
+    if !auth.allowed {
+        return DelegateResult { ok: false, error_code: auth.error_code, grant: .None }
+    }
+    if new_grant_id.trim().is_empty() || new_subject.trim().is_empty() || new_rights.is_empty() {
+        return DelegateResult { ok: false, error_code: "InvalidInput", grant: .None }
+    }
+    if new_expires_at_s <= now_s || new_expires_at_s > parent.expires_at_s {
+        return DelegateResult { ok: false, error_code: "EscalationDenied", grant: .None }
+    }
+    if parent.org_scope != "*" && new_org_scope != parent.org_scope {
+        return DelegateResult { ok: false, error_code: "EscalationDenied", grant: .None }
+    }
+    let parent_admin = vec_contains_str(parent.rights, RIGHT_ADMIN)
+    for i in 0..new_rights.len() {
+        let r = new_rights[i]
+        if !parent_admin && !vec_contains_str(parent.rights, r) {
+            return DelegateResult { ok: false, error_code: "EscalationDenied", grant: .None }
+        }
+    }
+    let child_rights: Vec<str> = []
+    for i in 0..new_rights.len() {
+        child_rights.push(new_rights[i].clone())
+    }
+    DelegateResult {
+        ok: true,
+        error_code: "OK",
+        grant: .Some(CapGrant {
+            grant_id: new_grant_id.clone(),
+            subject: new_subject.clone(),
+            issuer: parent.subject.clone(),
+            org_scope: new_org_scope.clone(),
+            rights: child_rights,
+            expires_at_s: new_expires_at_s,
+            revoked: false,
+        }),
+    }
+}
+
+pub fn clone_grant(g: CapGrant) -> CapGrant {
+    let rs: Vec<str> = []
+    for i in 0..g.rights.len() {
+        rs.push(g.rights[i].clone())
+    }
+    CapGrant {
+        grant_id: g.grant_id.clone(),
+        subject: g.subject.clone(),
+        issuer: g.issuer.clone(),
+        org_scope: g.org_scope.clone(),
+        rights: rs,
+        expires_at_s: g.expires_at_s,
+        revoked: g.revoked,
+    }
+}
+
+pub fn validate_wasm_budget(b: WasmBudget) -> AuthDecision {
+    if b.allow_fs || b.allow_net || b.allow_env {
+        return AuthDecision {
+            allowed: false,
+            error_code: "BudgetViolation",
+            reason: "Zero-trust WASM compute requires allow_fs=false, allow_net=false, allow_env=false",
+        }
+    }
+    if b.max_fuel == 0 || b.max_fuel > MAX_FUEL_CAP {
+        return AuthDecision {
+            allowed: false,
+            error_code: "BudgetViolation",
+            reason: "max_fuel out of allowed sandbox range (1..=50000000)",
+        }
+    }
+    if b.max_memory_mib == 0 || b.max_memory_mib > MAX_MEMORY_MIB_CAP {
+        return AuthDecision {
+            allowed: false,
+            error_code: "BudgetViolation",
+            reason: "max_memory_mib out of allowed sandbox range (1..=256)",
+        }
+    }
+    if b.max_wall_ms == 0 || b.max_wall_ms > MAX_WALL_MS_CAP {
+        return AuthDecision {
+            allowed: false,
+            error_code: "BudgetViolation",
+            reason: "max_wall_ms out of allowed sandbox range (1..=30000)",
+        }
+    }
+    AuthDecision {
+        allowed: true,
+        error_code: "OK",
+        reason: "Sandbox budget valid",
+    }
+}
+
+pub fn price_fuel_checked(fuel: u64, price_micro_usd_per_1m_fuel: u64) -> PriceBreakdown {
+    if price_micro_usd_per_1m_fuel == 0 || price_micro_usd_per_1m_fuel > 100000000 {
+        return PriceBreakdown {
+            ok: false,
+            error_code: "InvalidInput",
+            gross_micro_usd: 0,
+            platform_fee_micro_usd: 0,
+            seller_payout_micro_usd: 0,
+            gross_kes_cents: 0,
+            seller_payout_kes_cents: 0,
+        }
+    }
+    if fuel == 0 {
+        return PriceBreakdown {
+            ok: true,
+            error_code: "OK",
+            gross_micro_usd: 0,
+            platform_fee_micro_usd: 0,
+            seller_payout_micro_usd: 0,
+            gross_kes_cents: 0,
+            seller_payout_kes_cents: 0,
+        }
+    }
+    let max_fuel_for_mul = MAX_MICRO_USD_SAFE / price_micro_usd_per_1m_fuel
+    if fuel > max_fuel_for_mul {
+        return PriceBreakdown {
+            ok: false,
+            error_code: "OverflowDenied",
+            gross_micro_usd: 0,
+            platform_fee_micro_usd: 0,
+            seller_payout_micro_usd: 0,
+            gross_kes_cents: 0,
+            seller_payout_kes_cents: 0,
+        }
+    }
+    let raw_gross = (fuel * price_micro_usd_per_1m_fuel + 999999) / 1000000
+    let gross = if raw_gross == 0 { 1 } else { raw_gross }
+    let fee = (gross * PLATFORM_FEE_BPS) / BPS_DENOM
+    let seller = gross - fee
+    let gross_kes_cents = (gross * KES_PER_USD_MILLIS + 9999999) / 10000000
+    let seller_kes_cents = (seller * KES_PER_USD_MILLIS) / 10000000
+    PriceBreakdown {
+        ok: true,
+        error_code: "OK",
+        gross_micro_usd: gross,
+        platform_fee_micro_usd: fee,
+        seller_payout_micro_usd: seller,
+        gross_kes_cents: gross_kes_cents,
+        seller_payout_kes_cents: seller_kes_cents,
+    }
+}
+
+pub fn register_compute_offer(
+    mut st: ComputeLedger,
+    grant_opt: Option<CapGrant>,
+    offer: ComputeOffer,
+    now_s: u64
+) -> OpOutcome {
+    let auth = authorize(st, grant_opt, RIGHT_COMPUTE_OFFER, offer.org_scope, now_s)
+    if !auth.allowed {
+        st.total_denied += 1
+        return OpOutcome {
+            ok: false,
+            error_code: auth.error_code,
+            message: auth.reason,
+            cid: "",
+            amount_micro_usd: 0,
+            amount_kes_cents: 0,
+        }
+    }
+    if offer.offer_id.trim().is_empty() || offer.seller_id.trim().is_empty() {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "InvalidInput", message: "Offer/seller id required", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if !is_valid_ce_uri(offer.node_uri) {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "LoopbackLeakDenied", message: "node_uri must be a pure ce:// URI", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if contains_secret_family(offer.offer_id) || contains_secret_family(offer.node_uri) || contains_secret_family(offer.wasm_runtime) {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "SecretLeakDenied", message: "Secret pattern rejected fail-closed", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if offer.max_load_pct == 0 || offer.max_load_pct > MAX_COMPUTE_LOAD_PCT {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "LoadCapExceeded", message: "max_load_pct must be in 1..=85", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if offer.price_micro_usd_per_1m_fuel == 0 {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "InvalidInput", message: "Price must be > 0 micro-USD per 1M fuel", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let cid = "cid:offer-${blake3_hex("${offer.offer_id}|${offer.seller_id}|${offer.node_uri}|${offer.price_micro_usd_per_1m_fuel}", 32)}"
+    st.offers.push(clone_offer(offer))
+    OpOutcome {
+        ok: true,
+        error_code: "OK",
+        message: "Compute offer registered",
+        cid: cid,
+        amount_micro_usd: 0,
+        amount_kes_cents: 0,
+    }
+}
+
+priv fn find_offer_index(st: ComputeLedger, offer_id: str) -> Option<u64> {
+    for i in 0..st.offers.len() {
+        if st.offers[i].offer_id == offer_id && st.offers[i].active {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn find_job_index(st: ComputeLedger, job_id: str) -> Option<u64> {
+    for i in 0..st.jobs.len() {
+        if st.jobs[i].job_id == job_id {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+pub fn submit_wasm_job(
+    mut st: ComputeLedger,
+    grant_opt: Option<CapGrant>,
+    req: WasmJobRequest,
+    now_s: u64
+) -> OpOutcome {
+    let auth = authorize(st, grant_opt, RIGHT_COMPUTE_SUBMIT, req.org_scope, now_s)
+    if !auth.allowed {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: auth.error_code, message: auth.reason, cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let bchk = validate_wasm_budget(req.budget)
+    if !bchk.allowed {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: bchk.error_code, message: bchk.reason, cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if req.job_id.trim().is_empty() || req.buyer_id.trim().is_empty() || req.entrypoint.trim().is_empty() {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "InvalidInput", message: "job_id, buyer_id, and entrypoint required", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if !is_valid_hex64(req.wasm_cid) {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "InvalidInput", message: "wasm_cid must be 64 lowercase hex chars", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if contains_secret_family(req.job_id) || contains_secret_family(req.entrypoint) {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "SecretLeakDenied", message: "Secret pattern rejected", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let .Some(oidx) = find_offer_index(st, req.offer_id) else {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "NotFound", message: "Active compute offer not found", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let seller_id = st.offers[oidx].seller_id.clone()
+    let unit_price = st.offers[oidx].price_micro_usd_per_1m_fuel
+    if ascii_lower_trimmed(req.buyer_id) == ascii_lower_trimmed(seller_id) {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "SelfTradeDenied", message: "Buyer and seller cannot be the same principal", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let quote = price_fuel_checked(req.budget.max_fuel, unit_price)
+    if !quote.ok {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: quote.error_code, message: "Pricing calculation failed", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let job = WasmJob {
+        job_id: req.job_id.clone(),
+        buyer_id: req.buyer_id.clone(),
+        seller_id: seller_id,
+        offer_id: req.offer_id.clone(),
+        org_scope: req.org_scope.clone(),
+        wasm_cid: req.wasm_cid.clone(),
+        entrypoint: req.entrypoint.clone(),
+        budget: clone_budget(req.budget),
+        state: "Admitted",
+        max_escrow_micro_usd: quote.gross_micro_usd,
+        actual_micro_usd: 0,
+        platform_fee_micro_usd: 0,
+        seller_payout_micro_usd: 0,
+        actual_kes_cents: 0,
+        fuel_used: 0,
+        peak_mem_mib: 0,
+        wall_ms: 0,
+        sandbox_verdict: "Pending",
+        output_cid: "",
+        receipt_cid: "",
+        owner_sig_ref: "",
+        created_at_s: now_s,
+        updated_at_s: now_s,
+    }
+    st.jobs.push(job)
+    st.total_admitted += 1
+    OpOutcome {
+        ok: true,
+        error_code: "OK",
+        message: "WASM job admitted with deterministic budget escrow ceiling",
+        cid: req.wasm_cid.clone(),
+        amount_micro_usd: quote.gross_micro_usd,
+        amount_kes_cents: quote.gross_kes_cents,
+    }
+}
+
+pub fn record_execution_receipt(
+    mut st: ComputeLedger,
+    grant_opt: Option<CapGrant>,
+    job_id: str,
+    sandbox_verdict: str,
+    output_payload: str,
+    fuel_used: u64,
+    peak_mem_mib: u64,
+    wall_ms: u64,
+    now_s: u64
+) -> OpOutcome {
+    let .Some(jidx) = find_job_index(st, job_id) else {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "NotFound", message: "Job not found", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let org_scope = st.jobs[jidx].org_scope.clone()
+    let auth = authorize(st, grant_opt, RIGHT_ESCROW_METER, org_scope, now_s)
+    if !auth.allowed {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: auth.error_code, message: auth.reason, cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if st.jobs[jidx].state != "Admitted" {
+        return OpOutcome { ok: false, error_code: "InvalidState", message: "Job must be in Admitted state to meter", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if contains_secret_family(output_payload) {
+        return OpOutcome { ok: false, error_code: "SecretLeakDenied", message: "Secret family detected in WASM output payload", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let offer_id = st.jobs[jidx].offer_id.clone()
+    let .Some(oidx) = find_offer_index(st, offer_id) else {
+        return OpOutcome { ok: false, error_code: "NotFound", message: "Offer missing for metering", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let capped_fuel = if fuel_used > st.jobs[jidx].budget.max_fuel { st.jobs[jidx].budget.max_fuel } else { fuel_used }
+    let unit_price = st.offers[oidx].price_micro_usd_per_1m_fuel
+    let billed = price_fuel_checked(capped_fuel, unit_price)
+    if !billed.ok {
+        return OpOutcome { ok: false, error_code: billed.error_code, message: "Metering math failed", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let out_cid = compute_output_cid(job_id, output_payload)
+    let rcpt_cid = compute_receipt_cid(
+        job_id,
+        st.jobs[jidx].wasm_cid,
+        sandbox_verdict,
+        capped_fuel,
+        wall_ms,
+        out_cid,
+        billed.gross_micro_usd
+    )
+    let prev = st.jobs[jidx]
+    st.jobs[jidx] = WasmJob {
+        job_id: prev.job_id.clone(),
+        buyer_id: prev.buyer_id.clone(),
+        seller_id: prev.seller_id.clone(),
+        offer_id: prev.offer_id.clone(),
+        org_scope: prev.org_scope.clone(),
+        wasm_cid: prev.wasm_cid.clone(),
+        entrypoint: prev.entrypoint.clone(),
+        budget: clone_budget(prev.budget),
+        state: "Metered",
+        max_escrow_micro_usd: prev.max_escrow_micro_usd,
+        actual_micro_usd: billed.gross_micro_usd,
+        platform_fee_micro_usd: billed.platform_fee_micro_usd,
+        seller_payout_micro_usd: billed.seller_payout_micro_usd,
+        actual_kes_cents: billed.gross_kes_cents,
+        fuel_used: capped_fuel,
+        peak_mem_mib: peak_mem_mib,
+        wall_ms: wall_ms,
+        sandbox_verdict: sandbox_verdict.clone(),
+        output_cid: out_cid,
+        receipt_cid: rcpt_cid.clone(),
+        owner_sig_ref: "",
+        created_at_s: prev.created_at_s,
+        updated_at_s: now_s,
+    }
+    OpOutcome {
+        ok: true,
+        error_code: "OK",
+        message: "Execution receipt metered with BLAKE3 CID; settlement awaits Pay passkey at ce://approve",
+        cid: rcpt_cid,
+        amount_micro_usd: billed.gross_micro_usd,
+        amount_kes_cents: billed.gross_kes_cents,
+    }
+}
+
+pub fn settle_escrow(
+    mut st: ComputeLedger,
+    grant_opt: Option<CapGrant>,
+    job_id: str,
+    owner_passkey_signed: bool,
+    owner_sig_ref: str,
+    now_s: u64
+) -> OpOutcome {
+    let .Some(jidx) = find_job_index(st, job_id) else {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: "NotFound", message: "Job not found", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let org_scope = st.jobs[jidx].org_scope.clone()
+    let auth = authorize(st, grant_opt, RIGHT_ESCROW_SETTLE, org_scope, now_s)
+    if !auth.allowed {
+        st.total_denied += 1
+        return OpOutcome { ok: false, error_code: auth.error_code, message: auth.reason, cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    if !owner_passkey_signed || owner_sig_ref.trim().len() < 16 || contains_secret_family(owner_sig_ref) {
+        st.total_denied += 1
+        return OpOutcome {
+            ok: false,
+            error_code: "PasskeyRequired",
+            message: "Pay personal-signature passkey lock: explicit owner_sig_ref required at ce://approve",
+            cid: st.jobs[jidx].receipt_cid.clone(),
+            amount_micro_usd: st.jobs[jidx].actual_micro_usd,
+            amount_kes_cents: st.jobs[jidx].actual_kes_cents,
+        }
+    }
+    if st.jobs[jidx].state != "Metered" {
+        return OpOutcome { ok: false, error_code: "InvalidState", message: "Job must be Metered before settlement", cid: "", amount_micro_usd: 0, amount_kes_cents: 0 }
+    }
+    let prev = st.jobs[jidx]
+    st.jobs[jidx] = WasmJob {
+        job_id: prev.job_id.clone(),
+        buyer_id: prev.buyer_id.clone(),
+        seller_id: prev.seller_id.clone(),
+        offer_id: prev.offer_id.clone(),
+        org_scope: prev.org_scope.clone(),
+        wasm_cid: prev.wasm_cid.clone(),
+        entrypoint: prev.entrypoint.clone(),
+        budget: clone_budget(prev.budget),
+        state: "Settled",
+        max_escrow_micro_usd: prev.max_escrow_micro_usd,
+        actual_micro_usd: prev.actual_micro_usd,
+        platform_fee_micro_usd: prev.platform_fee_micro_usd,
+        seller_payout_micro_usd: prev.seller_payout_micro_usd,
+        actual_kes_cents: prev.actual_kes_cents,
+        fuel_used: prev.fuel_used,
+        peak_mem_mib: prev.peak_mem_mib,
+        wall_ms: prev.wall_ms,
+        sandbox_verdict: prev.sandbox_verdict.clone(),
+        output_cid: prev.output_cid.clone(),
+        receipt_cid: prev.receipt_cid.clone(),
+        owner_sig_ref: owner_sig_ref.trim().clone(),
+        created_at_s: prev.created_at_s,
+        updated_at_s: now_s,
+    }
+    st.total_settled += 1
+    OpOutcome {
+        ok: true,
+        error_code: "OK",
+        message: "Escrow settled with verified owner passkey signature reference",
+        cid: st.jobs[jidx].receipt_cid.clone(),
+        amount_micro_usd: st.jobs[jidx].seller_payout_micro_usd,
+        amount_kes_cents: st.jobs[jidx].actual_kes_cents,
+    }
+}

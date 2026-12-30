@@ -1,0 +1,362 @@
+namespace ce_wasm_jobs
+
+priv fn sample_hash() -> str {
+    "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+}
+
+priv fn mk_grant(id: str, subj: str, org: str, rights: Vec<str>, exp: u64) -> CapGrant {
+    let rs: Vec<str> = []
+    for i in 0..rights.len() {
+        rs.push(rights[i].clone())
+    }
+    CapGrant {
+        grant_id: id.clone(),
+        subject: subj.clone(),
+        issuer: "root.mesh",
+        org_scope: org.clone(),
+        rights: rs,
+        expires_at_s: exp,
+        revoked: false,
+    }
+}
+
+priv fn safe_budget() -> WasmBudget {
+    WasmBudget {
+        max_fuel: 2000000,
+        max_memory_mib: 16,
+        max_wall_ms: 2000,
+        allow_fs: false,
+        allow_net: false,
+        allow_env: false,
+    }
+}
+
+priv fn sample_offer() -> ComputeOffer {
+    ComputeOffer {
+        offer_id: "offer-worker-1",
+        seller_id: "seller.node.alpha",
+        node_uri: "ce://wasm-jobs",
+        org_scope: "org-ce",
+        arch: "x86_64",
+        wasm_runtime: "v8-wasi-sandbox",
+        cpu_cores: 8,
+        ram_gb: 16,
+        max_load_pct: 80,
+        price_micro_usd_per_1m_fuel: 25000,
+        active: true,
+    }
+}
+
+test "pure ce:// URI validation and loopback leak rejection" {
+    assert is_valid_ce_uri("ce://wasm-jobs")
+    assert is_valid_ce_uri("ce://compute-market")
+    assert is_valid_ce_uri("ce://approve")
+    assert !is_valid_ce_uri("")
+    assert !is_valid_ce_uri("http://127.0.0.1:7780/ce/wasm-jobs/")
+    assert !is_valid_ce_uri("https://example.com/wasm")
+    assert !is_valid_ce_uri("ce://127.0.0.1:7780/ce/wasm-jobs")
+    assert !is_valid_ce_uri("ce://localhost/bad")
+    assert !is_valid_ce_uri("ce://wasm-jobs/../secret")
+    assert !is_valid_ce_uri("ce://wasm-jobs/%2e%2e/x")
+    assert is_loopback_router_leak("http://127.0.0.1:7780/ce/wasm-jobs/")
+    assert !is_loopback_router_leak("ce://wasm-jobs")
+}
+
+test "10 secret families and 4 passkey-locked actions enforced" {
+    assert contains_secret_family("sk-proj-123456")
+    assert contains_secret_family("sk-ant-api03-abc")
+    assert contains_secret_family("ghp_abcdef123456")
+    assert contains_secret_family("gho_abcdef123456")
+    assert contains_secret_family("AIzaSyFakeKey")
+    assert contains_secret_family("AKIAIOSFODNN7EXAMPLE")
+    assert contains_secret_family("xoxb-12345")
+    assert contains_secret_family("-----BEGIN PRIVATE KEY-----")
+    assert contains_secret_family("Bearer eyJhbGciOi")
+    assert contains_secret_family("ce_tok_deadbeef")
+    assert !contains_secret_family("compute_primes(10000)=1229")
+    assert is_passkey_locked_action("Pay")
+    assert is_passkey_locked_action("SignLegal")
+    assert is_passkey_locked_action("PermanentDelete")
+    assert is_passkey_locked_action("ExternalSend")
+    assert !is_passkey_locked_action("ComputeSubmit")
+}
+
+test "default-deny capability gate blocks missing, expired, revoked, wrong right, and wrong org" {
+    let now: u64 = 1800000000
+    let st = new_ledger()
+    let d_missing = authorize(st, .None, RIGHT_COMPUTE_SUBMIT, "org-ce", now)
+    assert !d_missing.allowed && d_missing.error_code == "MissingGrant"
+
+    let g_exp = mk_grant("g1", "agent.a", "org-ce", [RIGHT_COMPUTE_SUBMIT], now)
+    let d_exp = authorize(st, .Some(g_exp), RIGHT_COMPUTE_SUBMIT, "org-ce", now)
+    assert !d_exp.allowed && d_exp.error_code == "ExpiredGrant"
+
+    let g_right = mk_grant("g2", "agent.a", "org-ce", [RIGHT_COMPUTE_OFFER], now + 3600)
+    let d_right = authorize(st, .Some(g_right), RIGHT_COMPUTE_SUBMIT, "org-ce", now)
+    assert !d_right.allowed && d_right.error_code == "InsufficientRight"
+
+    let g_scope = mk_grant("g3", "agent.a", "org-other", [RIGHT_COMPUTE_SUBMIT], now + 3600)
+    let d_scope = authorize(st, .Some(g_scope), RIGHT_COMPUTE_SUBMIT, "org-ce", now)
+    assert !d_scope.allowed && d_scope.error_code == "ScopeDenied"
+
+    revoke_grant(mut st, "g4")
+    let g_rev = mk_grant("g4", "agent.a", "org-ce", [RIGHT_COMPUTE_SUBMIT], now + 3600)
+    let d_rev = authorize(st, .Some(g_rev), RIGHT_COMPUTE_SUBMIT, "org-ce", now)
+    assert !d_rev.allowed && d_rev.error_code == "RevokedGrant"
+
+    let g_ok = mk_grant("g5", "agent.a", "org-ce", [RIGHT_COMPUTE_SUBMIT], now + 3600)
+    let d_ok = authorize(st, .Some(g_ok), RIGHT_COMPUTE_SUBMIT, "org-ce", now)
+    assert d_ok.allowed && d_ok.error_code == "OK"
+}
+
+test "mathematical delegation attenuation rejects escalation" {
+    let now: u64 = 1800000000
+    let st = new_ledger()
+    let parent = mk_grant("gp", "agent.lead", "org-ce", [RIGHT_DELEGATE, RIGHT_COMPUTE_SUBMIT], now + 7200)
+
+    let ok_child = delegate_grant(st, clone_grant(parent), "gc1", "agent.worker", "org-ce", [RIGHT_COMPUTE_SUBMIT], now + 3600, now)
+    assert ok_child.ok && ok_child.grant.is_some()
+
+    let bad_ttl = delegate_grant(st, clone_grant(parent), "gc2", "agent.worker", "org-ce", [RIGHT_COMPUTE_SUBMIT], now + 9000, now)
+    assert !bad_ttl.ok && bad_ttl.error_code == "EscalationDenied"
+
+    let bad_right = delegate_grant(st, clone_grant(parent), "gc3", "agent.worker", "org-ce", [RIGHT_ESCROW_SETTLE], now + 3600, now)
+    assert !bad_right.ok && bad_right.error_code == "EscalationDenied"
+
+    let bad_scope = delegate_grant(st, clone_grant(parent), "gc4", "agent.worker", "*", [RIGHT_COMPUTE_SUBMIT], now + 3600, now)
+    assert !bad_scope.ok && bad_scope.error_code == "EscalationDenied"
+}
+
+test "sandbox resource budgets reject fs, net, env, and cap violations" {
+    assert validate_wasm_budget(safe_budget()).allowed
+
+    let b_fs = WasmBudget { max_fuel: 1000, max_memory_mib: 16, max_wall_ms: 1000, allow_fs: true, allow_net: false, allow_env: false }
+    assert validate_wasm_budget(b_fs).error_code == "BudgetViolation"
+
+    let b_net = WasmBudget { max_fuel: 1000, max_memory_mib: 16, max_wall_ms: 1000, allow_fs: false, allow_net: true, allow_env: false }
+    assert validate_wasm_budget(b_net).error_code == "BudgetViolation"
+
+    let b_env = WasmBudget { max_fuel: 1000, max_memory_mib: 16, max_wall_ms: 1000, allow_fs: false, allow_net: false, allow_env: true }
+    assert validate_wasm_budget(b_env).error_code == "BudgetViolation"
+
+    let b_mem = WasmBudget { max_fuel: 1000, max_memory_mib: 512, max_wall_ms: 1000, allow_fs: false, allow_net: false, allow_env: false }
+    assert validate_wasm_budget(b_mem).error_code == "BudgetViolation"
+
+    let b_fuel = WasmBudget { max_fuel: 0, max_memory_mib: 16, max_wall_ms: 1000, allow_fs: false, allow_net: false, allow_env: false }
+    assert validate_wasm_budget(b_fuel).error_code == "BudgetViolation"
+}
+
+test "compute offer enforces <=85% load cap and pure ce:// node URI" {
+    let now: u64 = 1800000000
+    let st = new_ledger()
+    let g_offer = mk_grant("go1", "seller.node.alpha", "org-ce", [RIGHT_COMPUTE_OFFER], now + 3600)
+
+    let bad_load = ComputeOffer {
+        offer_id: "offer-overloaded",
+        seller_id: "seller.node.alpha",
+        node_uri: "ce://wasm-jobs",
+        org_scope: "org-ce",
+        arch: "x86_64",
+        wasm_runtime: "v8-wasi-sandbox",
+        cpu_cores: 8,
+        ram_gb: 16,
+        max_load_pct: 95,
+        price_micro_usd_per_1m_fuel: 25000,
+        active: true,
+    }
+    let r_load = register_compute_offer(mut st, .Some(clone_grant(g_offer)), bad_load, now)
+    assert !r_load.ok && r_load.error_code == "LoadCapExceeded"
+
+    let bad_uri = ComputeOffer {
+        offer_id: "offer-loopback",
+        seller_id: "seller.node.alpha",
+        node_uri: "http://127.0.0.1:7780/ce/wasm-jobs/",
+        org_scope: "org-ce",
+        arch: "x86_64",
+        wasm_runtime: "v8-wasi-sandbox",
+        cpu_cores: 8,
+        ram_gb: 16,
+        max_load_pct: 80,
+        price_micro_usd_per_1m_fuel: 25000,
+        active: true,
+    }
+    let r_uri = register_compute_offer(mut st, .Some(clone_grant(g_offer)), bad_uri, now)
+    assert !r_uri.ok && r_uri.error_code == "LoopbackLeakDenied"
+
+    let r_ok = register_compute_offer(mut st, .Some(g_offer), sample_offer(), now)
+    assert r_ok.ok && r_ok.cid.starts_with("cid:offer-")
+}
+
+test "checked integer micro-USD and KES pricing keeps 20%/80% fee invariant" {
+    let p = price_fuel_checked(2000000, 25000)
+    assert p.ok
+    assert p.gross_micro_usd == 50000
+    assert p.platform_fee_micro_usd == 10000
+    assert p.seller_payout_micro_usd == 40000
+    assert p.platform_fee_micro_usd + p.seller_payout_micro_usd == p.gross_micro_usd
+    assert p.gross_kes_cents == 645
+}
+
+test "job admission blocks anonymous callers and self-trades" {
+    let now: u64 = 1800000000
+    let st = new_ledger()
+    let g_offer = mk_grant("go1", "seller.node.alpha", "org-ce", [RIGHT_COMPUTE_OFFER], now + 3600)
+    assert register_compute_offer(mut st, .Some(g_offer), sample_offer(), now).ok
+
+    let req_anon = WasmJobRequest {
+        job_id: "job-anon",
+        buyer_id: "buyer.agent.1",
+        offer_id: "offer-worker-1",
+        org_scope: "org-ce",
+        wasm_cid: sample_hash(),
+        entrypoint: "compute_primes",
+        budget: safe_budget(),
+    }
+    let r_anon = submit_wasm_job(mut st, .None, req_anon, now)
+    assert !r_anon.ok && r_anon.error_code == "MissingGrant"
+
+    let g_sub = mk_grant("gs1", "seller.node.alpha", "org-ce", [RIGHT_COMPUTE_SUBMIT], now + 3600)
+    let req_self = WasmJobRequest {
+        job_id: "job-self",
+        buyer_id: "  SELLER.NODE.ALPHA ",
+        offer_id: "offer-worker-1",
+        org_scope: "org-ce",
+        wasm_cid: sample_hash(),
+        entrypoint: "compute_primes",
+        budget: safe_budget(),
+    }
+    let r_self = submit_wasm_job(mut st, .Some(g_sub), req_self, now)
+    assert !r_self.ok && r_self.error_code == "SelfTradeDenied"
+}
+
+test "full lifecycle: admit -> BLAKE3 receipt metering -> Pay passkey lock enforcement -> settle" {
+    let now: u64 = 1800000000
+    let st = new_ledger()
+    let g_offer = mk_grant("go1", "seller.node.alpha", "org-ce", [RIGHT_COMPUTE_OFFER], now + 3600)
+    let g_sub = mk_grant("gs1", "buyer.agent.1", "org-ce", [RIGHT_COMPUTE_SUBMIT], now + 3600)
+    let g_meter = mk_grant("gm1", "runner.sandbox", "org-ce", [RIGHT_ESCROW_METER], now + 3600)
+    let g_settle = mk_grant("gp1", "escrow.treasury", "org-ce", [RIGHT_ESCROW_SETTLE], now + 3600)
+
+    assert register_compute_offer(mut st, .Some(g_offer), sample_offer(), now).ok
+
+    let req = WasmJobRequest {
+        job_id: "job-primes-001",
+        buyer_id: "buyer.agent.1",
+        offer_id: "offer-worker-1",
+        org_scope: "org-ce",
+        wasm_cid: sample_hash(),
+        entrypoint: "compute_primes",
+        budget: safe_budget(),
+    }
+    let r_sub = submit_wasm_job(mut st, .Some(g_sub), req, now)
+    assert r_sub.ok && r_sub.amount_micro_usd == 50000
+
+    let r_meter = record_execution_receipt(
+        mut st,
+        .Some(g_meter),
+        "job-primes-001",
+        "Success",
+        "primes=1229;checksum=981234",
+        400000,
+        4,
+        12,
+        now + 2
+    )
+    assert r_meter.ok
+    assert r_meter.cid.starts_with("cid:wasm-rcpt-")
+    assert r_meter.amount_micro_usd == 10000
+    assert st.jobs[0].output_cid.starts_with("cid:wasm-out-")
+    assert st.jobs[0].platform_fee_micro_usd == 2000
+    assert st.jobs[0].seller_payout_micro_usd == 8000
+
+    let r_no_pk = settle_escrow(mut st, .Some(clone_grant(g_settle)), "job-primes-001", false, "", now + 5)
+    assert !r_no_pk.ok && r_no_pk.error_code == "PasskeyRequired"
+    assert st.jobs[0].state == "Metered"
+
+    let r_short_pk = settle_escrow(mut st, .Some(clone_grant(g_settle)), "job-primes-001", true, "short", now + 6)
+    assert !r_short_pk.ok && r_short_pk.error_code == "PasskeyRequired"
+    assert st.jobs[0].state == "Metered"
+
+    let r_ok_pk = settle_escrow(
+        mut st,
+        .Some(g_settle),
+        "job-primes-001",
+        true,
+        "passkey:touchid:ce-approve-20261230-001",
+        now + 10
+    )
+    assert r_ok_pk.ok && r_ok_pk.amount_micro_usd == 8000
+    assert st.jobs[0].state == "Settled"
+    assert st.total_settled == 1
+}
+
+test "deterministic BLAKE3 output and receipt CIDs detect tampering" {
+    let c1 = compute_output_cid("job-1", "result=1229")
+    let c2 = compute_output_cid("job-1", "result=1229")
+    let c3 = compute_output_cid("job-1", "result=1230")
+    assert c1 == c2
+    assert c1 != c3
+    assert c1.len() == 77
+
+    let r1 = compute_receipt_cid("job-1", sample_hash(), "Success", 1000, 5, c1, 100)
+    let r2 = compute_receipt_cid("job-1", sample_hash(), "FuelExhausted", 1000, 5, c1, 100)
+    assert r1 != r2
+    assert r1.len() == 78
+}
+
+test "sandbox kill verdicts meter capped fuel and reject secret output leaks" {
+    let now: u64 = 1800000000
+    let st = new_ledger()
+    let g_offer = mk_grant("go1", "seller.node.alpha", "org-ce", [RIGHT_COMPUTE_OFFER], now + 3600)
+    let g_sub = mk_grant("gs1", "buyer.agent.1", "org-ce", [RIGHT_COMPUTE_SUBMIT], now + 3600)
+    let g_meter = mk_grant("gm1", "runner.sandbox", "org-ce", [RIGHT_ESCROW_METER], now + 3600)
+
+    assert register_compute_offer(mut st, .Some(g_offer), sample_offer(), now).ok
+    let req = WasmJobRequest {
+        job_id: "job-loop-002",
+        buyer_id: "buyer.agent.1",
+        offer_id: "offer-worker-1",
+        org_scope: "org-ce",
+        wasm_cid: sample_hash(),
+        entrypoint: "infinite_loop",
+        budget: safe_budget(),
+    }
+    assert submit_wasm_job(mut st, .Some(g_sub), req, now).ok
+
+    let r_secret = record_execution_receipt(
+        mut st,
+        .Some(clone_grant(g_meter)),
+        "job-loop-002",
+        "FuelExhausted",
+        "leaked sk-proj-secret123",
+        2500000,
+        4,
+        150,
+        now + 1
+    )
+    assert !r_secret.ok && r_secret.error_code == "SecretLeakDenied"
+    assert st.jobs[0].state == "Admitted"
+
+    let r_kill = record_execution_receipt(
+        mut st,
+        .Some(g_meter),
+        "job-loop-002",
+        "FuelExhausted",
+        "trapped:fuel_exhausted",
+        9999999,
+        2,
+        45,
+        now + 2
+    )
+    assert r_kill.ok
+    assert st.jobs[0].fuel_used == 2000000
+    assert st.jobs[0].sandbox_verdict == "FuelExhausted"
+    assert st.jobs[0].actual_micro_usd == 50000
+}
+
+test "pricing rejects overflow and invalid unit rates fail-closed" {
+    let p_zero = price_fuel_checked(1000, 0)
+    assert !p_zero.ok && p_zero.error_code == "InvalidInput"
+    let p_ovf = price_fuel_checked(999999999999, 50000)
+    assert !p_ovf.ok && p_ovf.error_code == "OverflowDenied"
+}

@@ -1,0 +1,32 @@
+{
+  "compute_kernel.wasm": {
+    "bytes": 185,
+    "valid": true,
+    "sha256": "ff812c79f32ade278a9c8766167f205aee56b12198dff03f69bf393ee4c693c5",
+    "blake3": "201ed08369a85746782615121cec27f8b860c763cc070b1e7dfa904015776f55"
+  },
+  "infinite_loop_metered.wasm": {
+    "bytes": 73,
+    "valid": true,
+    "sha256": "1977471efaf0071432c05f62b06ccbaffe0402261f837b88576c206e6712dc9c",
+    "blake3": "af0d01cecfa8abe5181b58a173e094885b9970929d9c5c9ea7d1f0fef318e6c6"
+  },
+  "infinite_loop_raw.wasm": {
+    "bytes": 42,
+    "valid": true,
+    "sha256": "6f97cedaf0b1f6c95a02a5d4a4e5b8f1c6f32b114597d97fed5ecf38e9249fb8",
+    "blake3": "5dabe9529e9b7fc4f0e9792a7d77b0aec06b55007d1610b6a15e8db7e20c8d68"
+  },
+  "memory_bomb.wasm": {
+    "bytes": 65,
+    "valid": true,
+    "sha256": "7408a073a45376d049d5cc93d01c85b02ff3f48a05fb520358daef4ba8050270",
+    "blake3": "0831c949b3f75809905cf8b487da423dbff158e1ac4d912cdb1ae0f89c4113e6"
+  },
+  "escape_probe.wasm": {
+    "bytes": 223,
+    "valid": true,
+    "sha256": "e81a03add64a16ead6908c7e30352a803d7a05dd46d60778521b6938a5a67e29",
+    "blake3": "d8db85b100076d7fd740e259460782dc467fd91250225bd5d27355ef4572dda6"
+  }
+}

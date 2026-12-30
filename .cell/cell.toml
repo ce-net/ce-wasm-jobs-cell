@@ -1,0 +1,28 @@
+[cell]
+id = "cell:ce.wasm_jobs@1.0.0"
+name = "ce-wasm-jobs"
+version = "1.0.0"
+protocol = "TRANA-CAP-CONTENT-1.0"
+engine = "pure-blood-0.0.26"
+license = "MIT OR Apache-2.0"
+ce_uri = "ce://wasm-jobs"
+market_uri = "ce://compute-market"
+vault_uri = "ce://approve"
+
+[capabilities]
+required = ["compute.submit", "compute.offer", "escrow.meter"]
+passkey_locked = ["Pay", "SignLegal", "PermanentDelete", "ExternalSend"]
+
+[limits]
+max_fuel = 50000000
+max_memory_mib = 256
+max_wall_ms = 30000
+max_compute_load_pct = 85
+allow_fs = false
+allow_net = false
+allow_env = false
+
+[budget]
+platform_fee_bps = 2000
+seller_payout_bps = 8000
+currency_units = ["micro-USD", "KES-cents"]

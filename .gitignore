@@ -1,0 +1,31 @@
+# OS & Editor artifacts
+.DS_Store
+._*
+*.swp
+*.swo
+*~
+
+# Blood / Rust / Build outputs
+.blood-store/
+target/
+build/
+dist/
+bin/
+*.o
+*.a
+*.so
+*.dylib
+*.log
+*.tmp
+
+# Python / Node caches
+__pycache__/
+*.pyc
+node_modules/
+
+# Secrets & local credentials
+.env
+.env.*
+*.pem
+*.key
+*.token

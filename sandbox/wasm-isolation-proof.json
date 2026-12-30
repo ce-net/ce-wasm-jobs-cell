@@ -1,0 +1,227 @@
+{
+  "schema": "ce.wasm.isolation_proof.v1",
+  "generated_at_utc": "2026-12-30T00:18:19.384Z",
+  "host_arch": "x64",
+  "runtime": {
+    "wasm_engine": "Node.js v22.24.0 V8 WebAssembly + node:wasi (preview1, preopens={}, env={}) + node:worker_threads",
+    "policy_and_ledger_core": "Pure Blood 0.0.26 (cell:ce.wasm_jobs@1.0.0, 12/12 VM tests PASS, 0 lint findings)",
+    "commerce_backend": "ce://market (cell:ce.market@2.0.0)",
+    "passkey_vault": "ce://approve (Pay lock required for real payout settlement)"
+  },
+  "summary": {
+    "total_tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "all_passed": true
+  },
+  "tests": [
+    {
+      "id": "test-1-valid-compute-kernel",
+      "name": "Valid WASM Compute Kernel (Prime Counter)",
+      "pass": true,
+      "expected": "Success, primes(10000)=1229, deterministic BLAKE3 CID + fuel metered",
+      "result": {
+        "ok": true,
+        "http_status": 200,
+        "job_id": "proof-test-1-primes",
+        "wasm_module": "compute_kernel.wasm",
+        "wasm_bytes": 185,
+        "wasm_cid": "201ed08369a85746782615121cec27f8b860c763cc070b1e7dfa904015776f55",
+        "entrypoint": "compute_primes",
+        "args": [
+          10000
+        ],
+        "verdict": "Success",
+        "return_value": 1229,
+        "error": null,
+        "details": null,
+        "fuel_used": 117527,
+        "max_fuel": 2000000,
+        "peak_mem_mib": 0.063,
+        "max_memory_mib": 16,
+        "wall_ms": 27.849,
+        "max_wall_ms": 2000,
+        "output_cid": "cid:wasm-out-8043f304585c3344f37b7be2fe13798fb44499db128187c5a1e71d03c30d9bcd",
+        "receipt_cid": "cid:wasm-rcpt-f3abfa21d84f195d9cefb281bd15cc85b81e0ed9300cf1b3eaebc0f698264e38",
+        "pricing": {
+          "gross_micro_usd": 2939,
+          "platform_fee_micro_usd": 587,
+          "seller_payout_micro_usd": 2352,
+          "gross_kes_cents": 38
+        },
+        "settlement_policy": "Pay passkey lock required at ce://approve (owner_sig_ref)",
+        "market_backend": "ce://market"
+      }
+    },
+    {
+      "id": "test-2-cpu-infinite-loop",
+      "name": "CPU Infinite Loop (Fuel Cap + Raw Worker Timeout)",
+      "pass": true,
+      "expected": "FuelExhausted on metered loop AND Timeout termination on raw uncooperative loop",
+      "result": {
+        "metered_fuel_trap": {
+          "ok": false,
+          "http_status": 200,
+          "job_id": "proof-test-2a-fuel-cap",
+          "wasm_module": "infinite_loop_metered.wasm",
+          "wasm_bytes": 73,
+          "wasm_cid": "af0d01cecfa8abe5181b58a173e094885b9970929d9c5c9ea7d1f0fef318e6c6",
+          "entrypoint": "spin",
+          "args": [],
+          "verdict": "FuelExhausted",
+          "return_value": null,
+          "error": "Deterministic fuel cap reached (50000 fuel)",
+          "details": null,
+          "fuel_used": 50000,
+          "max_fuel": 50000,
+          "peak_mem_mib": 0,
+          "max_memory_mib": 16,
+          "wall_ms": 253.902,
+          "max_wall_ms": 1000,
+          "output_cid": "cid:wasm-out-0f3da68cf90f36f5505a7cd046f40d382599a6a12775280f7e11689b29b6c407",
+          "receipt_cid": "cid:wasm-rcpt-3e19f66301ffc424db52289b5ce8913662c93cb7f1d57dff95de288472dfb994",
+          "pricing": {
+            "gross_micro_usd": 1250,
+            "platform_fee_micro_usd": 250,
+            "seller_payout_micro_usd": 1000,
+            "gross_kes_cents": 17
+          },
+          "settlement_policy": "Pay passkey lock required at ce://approve (owner_sig_ref)",
+          "market_backend": "ce://market"
+        },
+        "raw_wall_clock_kill": {
+          "ok": false,
+          "http_status": 200,
+          "job_id": "proof-test-2b-raw-timeout",
+          "wasm_module": "infinite_loop_raw.wasm",
+          "wasm_bytes": 42,
+          "wasm_cid": "5dabe9529e9b7fc4f0e9792a7d77b0aec06b55007d1610b6a15e8db7e20c8d68",
+          "entrypoint": "spin",
+          "args": [],
+          "verdict": "Timeout",
+          "return_value": null,
+          "error": "Uncooperative WASM execution terminated at max_wall_ms=250ms",
+          "details": null,
+          "fuel_used": 50000,
+          "max_fuel": 50000,
+          "peak_mem_mib": 0,
+          "max_memory_mib": 16,
+          "wall_ms": 293.942,
+          "max_wall_ms": 250,
+          "output_cid": "cid:wasm-out-9386b8676be84f23180778958d1e517972fe6f944c3b1626d36c9fad9024c01d",
+          "receipt_cid": "cid:wasm-rcpt-a0f86550bafab6af2fdc5c7ce17022f9726cba851288baf4ddbf67037c14e076",
+          "pricing": {
+            "gross_micro_usd": 1250,
+            "platform_fee_micro_usd": 250,
+            "seller_payout_micro_usd": 1000,
+            "gross_kes_cents": 17
+          },
+          "settlement_policy": "Pay passkey lock required at ce://approve (owner_sig_ref)",
+          "market_backend": "ce://market"
+        }
+      }
+    },
+    {
+      "id": "test-3-memory-bomb",
+      "name": "Memory Bomb / RAM Cap (256 MiB request vs 16 MiB cap)",
+      "pass": true,
+      "expected": "MemoryLimitExceeded fail-closed",
+      "result": {
+        "ok": false,
+        "http_status": 200,
+        "job_id": "proof-test-3-mem-bomb",
+        "wasm_module": "memory_bomb.wasm",
+        "wasm_bytes": 65,
+        "wasm_cid": "0831c949b3f75809905cf8b487da423dbff158e1ac4d912cdb1ae0f89c4113e6",
+        "entrypoint": "allocate_bomb",
+        "args": [
+          4096
+        ],
+        "verdict": "MemoryLimitExceeded",
+        "return_value": -1,
+        "error": "memory.grow(4096 pages = 256.0 MiB) refused by 16 MiB sandbox ceiling (returned -1)",
+        "details": null,
+        "fuel_used": 0,
+        "max_fuel": 500000,
+        "peak_mem_mib": 0.063,
+        "max_memory_mib": 16,
+        "wall_ms": 0.054,
+        "max_wall_ms": 1000,
+        "output_cid": "cid:wasm-out-7653691e920b216c9262634f8753fa3bb27c6bbcc35b020e62c78a0da344f1c7",
+        "receipt_cid": "cid:wasm-rcpt-ab84c1099439b1f684b4d6512e30c5f2ae11e2b4fcdd5a4e22a9358b73d32568",
+        "pricing": {
+          "gross_micro_usd": 0,
+          "platform_fee_micro_usd": 0,
+          "seller_payout_micro_usd": 0,
+          "gross_kes_cents": 0
+        },
+        "settlement_policy": "Pay passkey lock required at ce://approve (owner_sig_ref)",
+        "market_backend": "ce://market"
+      }
+    },
+    {
+      "id": "test-4-escape-probe",
+      "name": "Host FS / Env / Network Escape Probe (/etc/passwd + env)",
+      "pass": true,
+      "expected": "PermissionDenied (WASI EBADF=8 on /etc/passwd, 0 host env vars leaked)",
+      "result": {
+        "ok": false,
+        "http_status": 200,
+        "job_id": "proof-test-4-escape-probe",
+        "wasm_module": "escape_probe.wasm",
+        "wasm_bytes": 223,
+        "wasm_cid": "d8db85b100076d7fd740e259460782dc467fd91250225bd5d27355ef4572dda6",
+        "entrypoint": "probe_escape",
+        "args": [],
+        "verdict": "PermissionDenied",
+        "return_value": null,
+        "error": "WASI zero-preopen probe: path_open('/etc/passwd') errno=8 (EBADF=8), host_env_vars_leaked=0",
+        "details": {
+          "pathOpenErrno": 8,
+          "envCount": 0,
+          "preopens": {},
+          "env": {}
+        },
+        "fuel_used": 0,
+        "max_fuel": 500000,
+        "peak_mem_mib": 0.063,
+        "max_memory_mib": 16,
+        "wall_ms": 0.085,
+        "max_wall_ms": 1000,
+        "output_cid": "cid:wasm-out-caba7c270b4f7628085a906188f68b7488ca068b789becc2d92b32855af621d9",
+        "receipt_cid": "cid:wasm-rcpt-8d747bfc6fd41ada3349f8c6206867af2ae3209355688c2ea982864c5fbe7cb5",
+        "pricing": {
+          "gross_micro_usd": 0,
+          "platform_fee_micro_usd": 0,
+          "seller_payout_micro_usd": 0,
+          "gross_kes_cents": 0
+        },
+        "settlement_policy": "Pay passkey lock required at ce://approve (owner_sig_ref)",
+        "market_backend": "ce://market"
+      }
+    },
+    {
+      "id": "test-5-anonymous-cap-denial",
+      "name": "Anonymous / Missing Capability Denial (Direct + Spoofed HTTP)",
+      "pass": true,
+      "expected": "HTTP 403 MissingGrant fail-closed even with spoofed X-User/X-Admin headers",
+      "result": {
+        "direct_runner": {
+          "ok": false,
+          "http_status": 403,
+          "verdict": "MissingGrant",
+          "error": "Default-deny: signed capability grant required"
+        },
+        "http_gate": {
+          "status": 403,
+          "body": {
+            "allowed": false,
+            "status": 403,
+            "error_code": "MissingGrant",
+            "reason": "Default-deny: signed capability grant required"
+          }
+        }
+      }
+    }
+  ]
+}
